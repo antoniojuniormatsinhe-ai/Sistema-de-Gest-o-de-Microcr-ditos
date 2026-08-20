@@ -1,2 +1,2 @@
 # Projectos
-assuntos de negocios
+assuntos de negocios primeiro repositorio do curso git e gitHub
