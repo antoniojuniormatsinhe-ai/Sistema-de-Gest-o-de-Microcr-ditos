@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 // Importações (A forma limpa e profissional)
 use App\Models\Client;
 use App\Models\Loan;
+use App\Models\Transaction; // <-- ADICIONADO para calcular o Total Recebido
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -20,7 +21,7 @@ class DashboardController extends Controller
         $userId = Auth::id();
         $meusClientesIds = Client::query()->where('user_id', $userId)->pluck('id');
 
-        // ====================================================================
+        /// ====================================================================
         // 1. SISTEMA AUTOMÁTICO DE MULTAS (1% ao dia sobre o saldo devedor)
         // ====================================================================
         $hoje = Carbon::now()->startOfDay();
@@ -32,6 +33,7 @@ class DashboardController extends Controller
             ->get();
 
         foreach ($emprestimosEmAtraso as $loan) {
+            // Se last_penalty_date for nula, usamos a data de vencimento como ponto de partida
             $dataInicio = $loan->last_penalty_date 
                 ? Carbon::parse($loan->last_penalty_date)->startOfDay() 
                 : Carbon::parse($loan->due_date)->startOfDay();
@@ -40,12 +42,14 @@ class DashboardController extends Controller
 
             if ($diasDeAtraso > 0) {
                 for ($i = 0; $i < $diasDeAtraso; $i++) {
+                    // Aplica 1% sobre o saldo ATUAL (Juro Composto)
                     $multa = $loan->balance * 0.01; 
                     
                     $loan->balance += $multa;
                     $loan->total_amount += $multa; 
                 }
                 
+                // Atualiza a data da última multa para hoje
                 $loan->last_penalty_date = $hoje;
                 $loan->save();
             }
@@ -73,18 +77,49 @@ class DashboardController extends Controller
         // ---------------------------------------------------------
         // MATEMÁTICA PARA OS RELATÓRIOS DO DASHBOARD (ISOLADA)
         // ---------------------------------------------------------
-        $totalClientes = Client::query()->where('user_id', $userId)->count();
-        $capitalNaRua  = Loan::query()->whereIn('client_id', $meusClientesIds)->sum('principal');
-        $saldoAReceber = Loan::query()->whereIn('client_id', $meusClientesIds)->sum('balance');
-        $lucroEsperado = Loan::query()->whereIn('client_id', $meusClientesIds)->sum('total_amount') - $capitalNaRua;
+        // Isolamos a base de empréstimos para não repetir código
+        $meusEmprestimos = Loan::query()->whereIn('client_id', $meusClientesIds);
 
-        // Envia tudo para o ecrã
+        $totalClientes = Client::query()->where('user_id', $userId)->count();
+        $capitalNaRua  = (clone $meusEmprestimos)->sum('principal');
+        $saldoAReceber = (clone $meusEmprestimos)->sum('balance');
+        $lucroEsperado = (clone $meusEmprestimos)->sum('total_amount') - $capitalNaRua;
+
+        // --- NOVOS KPIs (OS 4 CARTÕES ADICIONAIS) ---
+        
+        // 1. Total Recebido (Soma de todas as transações feitas pelos teus clientes)
+        $totalRecebido = Transaction::query()->whereHas('loan', function($q) use ($meusClientesIds) {
+            $q->whereIn('client_id', $meusClientesIds);
+        })->sum('amount');
+
+        // 2. Capital em Atraso (Vencido e ainda com saldo a pagar)
+        $capitalEmAtraso = (clone $meusEmprestimos)
+            ->where('balance', '>', 0)
+            ->whereDate('due_date', '<', $hoje)
+            ->sum('balance');
+
+        // 3. Empréstimos Ativos (Quantos contratos estão em andamento)
+        $emprestimosAtivos = (clone $meusEmprestimos)
+            ->where('balance', '>', 0)
+            ->count();
+
+        // 4. Total Geral a Pagar (Soma total dos contratos ativos)
+        $totalGeralAPagar = (clone $meusEmprestimos)
+            ->where('balance', '>', 0)
+            ->sum('total_amount');
+
+        // Envia tudo para o ecrã (Dashboard.index)
         return view('Dashboard.index', [
-            'clientes'      => $clientes,
-            'totalClientes' => $totalClientes,
-            'capitalNaRua'  => $capitalNaRua,
-            'saldoAReceber' => $saldoAReceber,
-            'lucroEsperado' => $lucroEsperado
+            'clientes'          => $clientes,
+            'totalClientes'     => $totalClientes,
+            'capitalNaRua'      => $capitalNaRua,
+            'saldoAReceber'     => $saldoAReceber,
+            'lucroEsperado'     => $lucroEsperado,
+            // Variáveis Novas
+            'totalRecebido'     => $totalRecebido,
+            'capitalEmAtraso'   => $capitalEmAtraso,
+            'emprestimosAtivos' => $emprestimosAtivos,
+            'totalGeralAPagar'  => $totalGeralAPagar
         ]);
     }
 

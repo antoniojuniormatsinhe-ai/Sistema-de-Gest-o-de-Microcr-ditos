@@ -5,13 +5,16 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Loan;
 use App\Models\Client;
+use Illuminate\Support\Facades\Auth; // <-- IMPORTANTE: Para identificar o gestor
 
 class LoanController extends Controller
 {
     public function create()
     {
-        // Vai buscar todos os clientes para preencher o campo "select" do formulário
-        $clientes = Client::query()->orderBy('name', 'asc')->get();
+        // Vai buscar APENAS os clientes do gestor que está logado (Segurança)
+        $clientes = Client::where('user_id', Auth::id())->orderBy('name', 'asc')->get();
+        
+        // Mantive a tua rota de view 'Emprestimos'
         return view('emprestimos.create', ['clientes' => $clientes]);
     }
 
@@ -20,50 +23,72 @@ class LoanController extends Controller
     {
         // 1. Validar os dados que o gestor inseriu
         $validatedData = $request->validate([
-            'client_id' => 'required|exists:clients,id',
-            'principal' => 'required|numeric|min:1',
-            'due_date' => 'required|date',
+            'client_id'     => 'required|exists:clients,id',
+            'principal'     => 'required|numeric|min:1',
+            'interest_rate' => 'required|numeric|min:0', // <-- Agora vem do formulário
+            'due_date'      => 'required|date|after_or_equal:today',
         ]);
 
         // 2. A MATEMÁTICA DO MICROCRÉDITO
-        $taxaJuro = 0.30; // 30% de juros (podes alterar este valor)
-        
         $capital = $validatedData['principal'];
-        $valorTotal = $capital + ($capital * $taxaJuro); // Capital + Juros
+        $juros = $validatedData['interest_rate'];
+        
+        // Exemplo: 10000 + (10000 * (30 / 100)) = 13000
+        $valorTotal = $capital + ($capital * ($juros / 100)); 
         
         // 3. Gravar na Base de Dados
         Loan::create([
-            'client_id' => $validatedData['client_id'],
-            'principal' => $capital,
-            'total_amount' => $valorTotal,
-            'balance' => $valorTotal, // O saldo devedor inicial é igual ao valor total
-            'due_date' => $validatedData['due_date'],
-            'status' => 'active'
+            'client_id'         => $validatedData['client_id'],
+            'principal'         => $capital,
+            'interest_rate'     => $juros, // Grava a percentagem escolhida
+            'total_amount'      => $valorTotal,
+            'balance'           => $valorTotal, // Saldo inicial = Valor total
+            'due_date'          => $validatedData['due_date'],
+            'status'            => 'active', // Mantive o teu status original
+            'last_penalty_date' => null
         ]);
 
-
-        return redirect()->route('dashboard.index')->with('success', 'Empréstimo registado com sucesso! Juros aplicados.');
+        // 4. Voltar ao Dashboard com mensagem de sucesso
+        return redirect()->route('dashboard.index')->with('success', 'Empréstimo registado com sucesso! A dívida foi calculada.');
     }
 
+    // Abre a página de edição
     public function edit(string $id)
     {
-        $loan = \App\Models\Loan::with('client')->findOrFail($id);
+        $loan = Loan::with('client')->findOrFail($id);
+
+        // Segurança Extra: Bloqueia se o gestor tentar editar um empréstimo de outro gestor
+        if ($loan->client->user_id !== Auth::id()) {
+            abort(403, 'Acesso Negado. Este cliente não lhe pertence.');
+        }
+
         return view('emprestimos.edit', ['loan' => $loan]);
     }
 
+    // Grava as alterações na base de dados (A tua lógica genial, agora dinâmica!)
     public function update(Request $request, string $id)
     {
         $request->validate([
-            'principal' => 'required|numeric|min:1',
-            'due_date' => 'required|date',
+            'principal'     => 'required|numeric|min:1',
+            'interest_rate' => 'nullable|numeric|min:0', // Caso queiras mudar a taxa ao editar
+            'due_date'      => 'required|date',
         ]);
 
-        $loan = \App\Models\Loan::findOrFail($id);
- 
+        $loan = Loan::findOrFail($id);
+        
+        // Segurança Extra
+        if ($loan->client->user_id !== Auth::id()) {
+            abort(403, 'Acesso Negado. Este cliente não lhe pertence.');
+        }
+        
+        // 1. O Novo Capital e a Taxa
         $novoCapital = $request->principal;
         
-        // 2. Recalcula o Total com os 30% de juros que definimos anteriormente
-        $novoTotal = $novoCapital * 1.30; 
+        // Se a taxa de juros vier no Request, usa. Senão, mantém a que já estava no banco de dados (ex: 30)
+        $taxaJuro = $request->interest_rate ?? $loan->interest_rate ?? 30;
+        
+        // 2. Recalcula o Total com a percentagem dinâmica
+        $novoTotal = $novoCapital + ($novoCapital * ($taxaJuro / 100)); 
         
         // 3. Descobrir quanto o cliente já pagou até agora
         // (Valor Pago = Total Antigo - Saldo Antigo)
@@ -79,6 +104,7 @@ class LoanController extends Controller
 
         // Atualizar os dados
         $loan->principal = $novoCapital;
+        $loan->interest_rate = $taxaJuro; // Atualiza a taxa de juro
         $loan->total_amount = $novoTotal;
         $loan->balance = $novoSaldo;
         $loan->due_date = $request->due_date;
@@ -86,5 +112,24 @@ class LoanController extends Controller
 
         // Volta para o perfil do cliente
         return redirect()->route('clientes.show', $loan->client_id)->with('success', 'Empréstimo atualizado com sucesso e juros recalculados!');
+    }
+    
+    // Apaga o empréstimo da base de dados
+    public function destroy(string $id)
+    {
+        $loan = Loan::findOrFail($id);
+
+        // Segurança Extra: Bloqueia se o gestor tentar apagar um empréstimo de outro gestor
+        if ($loan->client->user_id !== Auth::id()) {
+            abort(403, 'Acesso Negado. Este cliente não lhe pertence.');
+        }
+
+        $clientId = $loan->client_id;
+        
+        // Apaga o empréstimo (os pagamentos vinculados a ele também devem ser apagados automaticamente pela base de dados)
+        $loan->delete();
+
+        // Volta para o perfil do cliente
+        return redirect()->route('clientes.show', $clientId)->with('success', 'Empréstimo apagado com sucesso do histórico!');
     }
 }

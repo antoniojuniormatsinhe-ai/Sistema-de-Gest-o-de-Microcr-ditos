@@ -45,7 +45,7 @@
                     <span class="font-semibold text-gray-900">{{ $cliente->guarantee ?: 'Nenhuma garantia registada.' }}</span>
                 </div>
 
-                <!-- Secção da Cópia do BI / Documento Anexado -->
+                <!-- Secção da Cópia do BI / Documento Anexado com Modal -->
                 @if($cliente->bi_document)
                     <div class="md:col-span-2 mt-4 pt-4 border-t border-gray-100">
                         <span class="text-gray-500 block mb-2 font-medium">Cópia do BI / Documento Anexado</span>
@@ -55,12 +55,13 @@
                         @endphp
 
                         @if(in_array(strtolower($extensao), ['jpg', 'jpeg', 'png']))
-                            <a href="{{ asset('storage/' . $cliente->bi_document) }}" target="_blank">
-                                <img src="{{ asset('storage/' . $cliente->bi_document) }}" alt="Cópia do BI" class="w-32 h-32 object-cover rounded-lg shadow-sm border hover:opacity-90 transition-opacity">
-                            </a>
-                            <p class="text-xs text-gray-400 mt-1">Clique na imagem para ampliar.</p>
+                            <!-- Clica para abrir o Modal em vez de nova aba -->
+                            <div onclick="abrirModal('{{ asset($cliente->bi_document) }}')" class="cursor-pointer inline-block group">
+                                <img src="{{ asset($cliente->bi_document) }}" alt="Cópia do BI" class="w-32 h-32 object-cover rounded-lg shadow-sm border group-hover:opacity-90 transition-opacity">
+                            </div>
+                            <p class="text-xs text-gray-400 mt-1">Clique na imagem para ampliar no ecrã.</p>
                         @else
-                            <a href="{{ asset('storage/' . $cliente->bi_document) }}" target="_blank" class="inline-flex items-center gap-2 text-blue-600 hover:text-blue-800 font-medium text-sm bg-blue-50 px-3 py-2 rounded-lg border border-blue-100">
+                            <a href="{{ asset($cliente->bi_document) }}" target="_blank" class="inline-flex items-center gap-2 text-blue-600 hover:text-blue-800 font-medium text-sm bg-blue-50 px-3 py-2 rounded-lg border border-blue-100">
                                 📄 Ver Documento PDF Anexado
                             </a>
                         @endif
@@ -69,9 +70,27 @@
             </div>
         </div>
 
+        <!-- Alertas Dinâmicos (Para mostrar sucesso ao pagar) -->
+        @if (session('success'))
+            <div id="alert-box" class="mb-6 bg-emerald-50 border border-emerald-200 text-emerald-700 px-4 py-3 rounded-lg shadow-sm flex items-center justify-between">
+                <span class="font-medium text-sm">{{ session('success') }}</span>
+                <button onclick="this.parentElement.remove()" class="text-emerald-500 font-bold text-lg">&times;</button>
+            </div>
+        @endif
+
+        @if ($errors->any())
+            <div class="mb-6 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg shadow-sm">
+                <ul class="list-disc pl-5 text-sm">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
         <!-- Cartão de Histórico de Empréstimos -->
         <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mb-8">
-            <h2 class="text-xl font-bold text-gray-800 mb-4 border-b pb-2">💰 Histórico de Empréstimos</h2>
+            <h2 class="text-xl font-bold text-gray-800 mb-4 border-b pb-2">💰 Empréstimos do Cliente</h2>
             
             @if($cliente->loans->isEmpty())
                 <p class="text-gray-500 text-sm">Este cliente ainda não tem histórico de empréstimos.</p>
@@ -80,26 +99,65 @@
                     <table class="min-w-full divide-y divide-gray-200 text-sm">
                         <thead>
                             <tr>
-                                <th class="text-left py-2 font-medium text-gray-500">Data</th>
-                                <th class="text-left py-2 font-medium text-gray-500">Valor Pedido</th>
+                                <th class="text-left py-2 font-medium text-gray-500">Criado em</th>
+                                <th class="text-left py-2 font-medium text-gray-500">Valor Inicial</th>
                                 <th class="text-left py-2 font-medium text-gray-500">Total a Pagar</th>
-                                <th class="text-left py-2 font-medium text-gray-500">Falta Pagar (Saldo)</th>
+                                <th class="text-left py-2 font-medium text-gray-500">Saldo Atual (Dívida)</th>
                                 <th class="text-right py-2 font-medium text-gray-500">Ações</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-gray-100">
                             @foreach($cliente->loans as $loan)
                                 <tr>
-                                    <td class="py-3 text-gray-900">{{ \Carbon\Carbon::parse($loan->created_at)->format('d/m/Y') }}</td>
-                                    <td class="py-3 text-gray-900">{{ number_format($loan->principal, 2, ',', ' ') }} MT</td>
-                                    <td class="py-3 text-gray-900">{{ number_format($loan->total_amount, 2, ',', ' ') }} MT</td>
-                                    <td class="py-3 font-bold {{ $loan->balance > 0 ? 'text-red-600' : 'text-green-600' }}">
+                                    <td class="py-3 text-gray-900 font-medium">{{ \Carbon\Carbon::parse($loan->created_at)->format('d/m/Y') }}</td>
+                                    <td class="py-3 text-gray-500">{{ number_format($loan->principal, 2, ',', ' ') }} MT</td>
+                                    <td class="py-3 text-gray-500">{{ number_format($loan->total_amount, 2, ',', ' ') }} MT</td>
+                                    <td class="py-3 font-bold {{ $loan->balance > 0 ? 'text-red-600' : 'text-emerald-600' }}">
                                         {{ number_format($loan->balance, 2, ',', ' ') }} MT
                                     </td>
+                                    
                                     <td class="py-3 text-right">
-                                        <a href="{{ route('emprestimos.edit', $loan->id) }}" class="inline-flex items-center justify-center px-3 py-1 bg-yellow-100 text-yellow-800 hover:bg-yellow-200 rounded text-xs font-bold transition-colors">
-                                            ✏️ Editar
-                                        </a>
+                                        <div class="flex justify-end items-center gap-3">
+                                            
+                                            <!-- Botão de Editar Empréstimo -->
+                                            <a href="{{ route('emprestimos.edit', $loan->id) }}" class="text-amber-500 hover:text-amber-700 bg-amber-50 hover:bg-amber-100 p-1.5 rounded-md transition-colors border border-amber-100 hover:border-amber-300" title="Editar Contrato">
+                                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                                            </a>
+
+                                            <!-- Botão de Apagar Empréstimo -->
+                                            <form action="{{ route('emprestimos.destroy', $loan->id) }}" method="POST" class="inline" onsubmit="return confirm('ATENÇÃO: Tem a certeza que deseja apagar este empréstimo? Todos os pagamentos associados a ele também desaparecerão.');">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="text-rose-500 hover:text-rose-700 bg-rose-50 hover:bg-rose-100 p-1.5 rounded-md transition-colors border border-rose-100 hover:border-rose-300" title="Apagar Empréstimo">
+                                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                                                </button>
+                                            </form>
+
+                                            <!-- Bloco de Pagamento -->
+                                            @if($loan->balance > 0)
+                                                <form action="{{ route('pagamentos.store') }}" method="POST" class="flex items-center gap-2">
+                                                    @csrf
+                                                    <input type="hidden" name="loan_id" value="{{ $loan->id }}">
+                                                    
+                                                    <div class="relative rounded-md shadow-sm w-28">
+                                                        <input type="number" step="0.01" name="amount_paid" placeholder="Valor" max="{{ $loan->balance }}" required
+                                                            class="w-full pl-3 pr-8 py-1.5 text-sm border-gray-300 rounded-md border focus:ring-emerald-500 focus:border-emerald-500 bg-white">
+                                                        <div class="absolute inset-y-0 right-0 pr-2 flex items-center pointer-events-none">
+                                                            <span class="text-gray-400 text-xs font-semibold">MT</span>
+                                                        </div>
+                                                    </div>
+                                                    <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-md text-sm font-medium shadow-sm transition-colors">
+                                                        Pagar
+                                                    </button>
+                                                </form>
+                                            @else
+                                                <span class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold border border-emerald-200">
+                                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                                                    Pago
+                                                </span>
+                                            @endif
+                                            
+                                        </div>
                                     </td>
                                 </tr>
                             @endforeach
@@ -114,7 +172,8 @@
             <h2 class="text-xl font-bold text-gray-800 mb-4 border-b pb-2">📋 Extrato de Pagamentos Efetuados</h2>
             
             @php
-                $transacoes = $cliente->loans->flatMap->transactions;
+                // flatMap junta as transações de todos os empréstimos numa só lista
+                $transacoes = $cliente->loans->flatMap->transactions->sortByDesc('created_at');
             @endphp
 
             @if($transacoes->isEmpty())
@@ -125,7 +184,7 @@
                         <thead>
                             <tr class="bg-gray-50">
                                 <th class="px-4 py-2 text-left font-medium text-gray-500">Data e Hora</th>
-                                <th class="px-4 py-2 text-left font-medium text-gray-500">ID do Empréstimo</th>
+                                <th class="px-4 py-2 text-left font-medium text-gray-500">Empréstimo Ref.</th>
                                 <th class="px-4 py-2 text-right font-medium text-gray-500">Valor Entregue</th>
                             </tr>
                         </thead>
@@ -134,7 +193,7 @@
                                 <tr>
                                     <td class="px-4 py-3 text-gray-900">{{ \Carbon\Carbon::parse($tx->created_at)->format('d/m/Y H:i') }}</td>
                                     <td class="px-4 py-3 text-gray-500">#{{ $tx->loan_id }}</td>
-                                    <td class="px-4 py-3 text-right font-bold text-green-600">+ {{ number_format($tx->amount, 2, ',', ' ') }} MT</td>
+                                    <td class="px-4 py-3 text-right font-bold text-emerald-600">+ {{ number_format($tx->amount, 2, ',', ' ') }} MT</td>
                                 </tr>
                             @endforeach
                         </tbody>
@@ -144,6 +203,35 @@
         </div>
 
     </div>
+
+    <!-- MODAL DE PREVISUALIZAÇÃO DE IMAGEM (LIGHTBOX) -->
+    <div id="imageModal" class="fixed inset-0 bg-black/80 z-50 hidden flex items-center justify-center p-4 cursor-pointer" onclick="fecharModal()">
+        <div class="relative max-w-3xl w-full flex justify-center" onclick="event.stopPropagation()">
+            <img id="modalImage" src="" class="max-h-[85vh] rounded-lg shadow-2xl object-contain border-2 border-white/20">
+            <button onclick="fecharModal()" class="absolute -top-10 right-0 text-white bg-black/60 hover:bg-red-600 rounded-full w-8 h-8 flex items-center justify-center font-bold text-lg transition-colors">&times;</button>
+        </div>
+    </div>
+
+    <!-- SCRIPT DO MODAL -->
+    <script>
+        function abrirModal(url) {
+            document.getElementById('modalImage').src = url;
+            document.getElementById('imageModal').classList.remove('hidden');
+        }
+        function fecharModal() {
+            document.getElementById('imageModal').classList.add('hidden');
+        }
+
+        // Auto-desvanecer alertas após 6 segundos
+        setTimeout(() => {
+            const alertBox = document.getElementById('alert-box');
+            if (alertBox) {
+                alertBox.style.transition = 'opacity 0.5s ease';
+                alertBox.style.opacity = '0';
+                setTimeout(() => alertBox.remove(), 500);
+            }
+        }, 6000);
+    </script>
 
 </body>
 </html>

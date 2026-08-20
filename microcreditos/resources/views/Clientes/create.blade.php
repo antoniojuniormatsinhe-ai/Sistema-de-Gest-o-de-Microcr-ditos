@@ -8,7 +8,7 @@
     <!-- Importar o Tailwind CSS para o design -->
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="bg-gray-100 flex items-center justify-center min-h-screen font-sans">
+<body class="bg-gray-100 flex items-center justify-center min-h-screen font-sans py-10">
 
     <!-- Caixa centralizada do formulário -->
     <div class="bg-white p-8 rounded-lg shadow-md w-full max-w-lg border border-gray-200">
@@ -62,7 +62,7 @@
                 </div>
                 
                 <div class="md:col-span-2">
-                    <label for="cell_number2" class="block text-sm font-semibold text-gray-700 mb-1">Segundo Número do Celular</label>
+                    <label for="cell_number2" class="block text-sm font-semibold text-gray-700 mb-1">Segundo Número do Celular <span class="font-normal text-gray-400">(Opcional)</span></label>
                     <input type="text" name="cell_number2" id="cell_number2" value="{{ old('cell_number2') }}" placeholder="Ex: 84 123 4567"
                         class="w-full border border-gray-300 rounded-md px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors">
                 </div>
@@ -76,11 +76,11 @@
             </div>
 
             <!-- Campo para Cópia do BI / Capturar Foto -->
-            <div>
+            <div class="p-4 bg-gray-50 rounded-lg border border-gray-200">
                 <label for="bi_document" class="block text-sm font-semibold text-gray-700 mb-1">Cópia do BI / Documento <span class="font-normal text-gray-400">(Opcional)</span></label>
-                <input type="file" name="bi_document" id="bi_document" accept="image/*" capture="environment"
+                <input type="file" name="bi_document" id="bi_document" accept="image/*,.pdf"
                     class="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 border border-gray-300 rounded-md cursor-pointer">
-                <p class="text-xs text-gray-400 mt-1">Tire uma foto direta com a câmara ou escolha uma imagem da galeria.</p>
+                <p class="text-xs text-gray-400 mt-1">Tire uma foto direta com a câmara, escolha uma imagem da galeria ou PDF.</p>
             </div>
 
             <!-- Garantia -->

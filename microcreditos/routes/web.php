@@ -7,7 +7,9 @@ use App\Http\Controllers\ClientController;
 use App\Http\Controllers\LoanController;
 use App\Http\Controllers\TransactionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
-
+use App\Http\Controllers\PagamentoController;
+    use Illuminate\Support\Facades\Schema;
+use Illuminate\Database\Schema\Blueprint;
 /*
 |--------------------------------------------------------------------------
 | Web Routes
@@ -43,6 +45,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/emprestimos', [LoanController::class, 'store'])->name('emprestimos.store');
     Route::get('/emprestimos/{id}/editar', [LoanController::class, 'edit'])->name('emprestimos.edit');
     Route::put('/emprestimos/{id}', [LoanController::class, 'update'])->name('emprestimos.update');
+    Route::delete('/emprestimos/{emprestimo}', [App\Http\Controllers\LoanController::class, 'destroy'])->name('emprestimos.destroy');
 
     // 4. Registo de Pagamentos
     Route::post('/pagamentos', [TransactionController::class, 'store'])->name('pagamentos.store');
@@ -51,6 +54,14 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+    
+    
+
+Route::post('/pagamentos', [PagamentoController::class, 'store'])->name('pagamentos.store');
+    
+
+
+
 
     
 
