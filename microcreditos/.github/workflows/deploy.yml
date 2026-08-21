@@ -1,0 +1,27 @@
+name: 🚀 Deploy para InfinityFree
+
+on:
+  push:
+    branches:
+      - main  # O deploy só acontece quando fizeres push para a branch 'main'
+
+jobs:
+  web-deploy:
+    name: 🎉 Deploy
+    runs-on: ubuntu-latest
+    steps:
+    - name: 🚚 Obter o código do repositório
+      uses: actions/checkout@v4
+
+    - name: 📂 Enviar para o servidor FTP
+      uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+      with:
+        server: ftpupload.net
+        username: ${{ secrets.FTP_USERNAME }}
+        password: ${{ secrets.FTP_PASSWORD }}
+        server-dir: /htdocs/core  # Confirma aqui se é esta a pasta correta
+        exclude: |
+          **/.git*
+          **/.git*/**
+          **/node_modules/**
+          **/storage/framework/cache/*
