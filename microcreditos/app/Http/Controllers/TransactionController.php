@@ -39,5 +39,5 @@ class TransactionController extends Controller
 
         return redirect()->back()->withErrors(['Nenhuma dívida ativa encontrada.']);
     }
-    //codigo 
+    //codigo fonte.com
 }
