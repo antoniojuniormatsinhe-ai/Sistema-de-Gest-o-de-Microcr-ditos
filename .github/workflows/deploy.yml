@@ -19,7 +19,8 @@ jobs:
         server: ftpupload.net
         username: ${{ secrets.FTP_USERNAME }}
         password: ${{ secrets.FTP_PASSWORD }}
-        server-dir: /htdocs/core  # Confirma aqui se é esta a pasta correta
+        server-dir: /htdocs/core/
+        local-dir: microcreditos/  # <--- ESTA É A LINHA MÁGICA QUE FALTAVA
         exclude: |
           **/.git*
           **/.git*/**
