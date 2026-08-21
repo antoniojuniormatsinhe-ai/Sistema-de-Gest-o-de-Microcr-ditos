@@ -3,7 +3,7 @@ name: 🚀 Deploy para InfinityFree
 on:
   push:
     branches:
-      - main  # O deploy só acontece quando fizeres push para a branch 'main'
+      - main
 
 jobs:
   web-deploy:
@@ -20,7 +20,7 @@ jobs:
         username: ${{ secrets.FTP_USERNAME }}
         password: ${{ secrets.FTP_PASSWORD }}
         server-dir: /htdocs/core/
-        local-dir: microcreditos/  # <--- ESTA É A LINHA MÁGICA QUE FALTAVA
+        local-dir: microcreditos/
         exclude: |
           **/.git*
           **/.git*/**
