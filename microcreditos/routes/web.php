@@ -10,6 +10,8 @@ use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\PagamentoController;
     use Illuminate\Support\Facades\Schema;
 use Illuminate\Database\Schema\Blueprint;
+
+use App\Http\Controllers\ReportController;
 /*
 |--------------------------------------------------------------------------
 | Web Routes
@@ -59,6 +61,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
 Route::post('/pagamentos', [PagamentoController::class, 'store'])->name('pagamentos.store');
     
+Route::get('/relatorio-geral', [ReportController::class, 'geral'])->middleware(['auth'])->name('relatorio.geral');
 
 
 

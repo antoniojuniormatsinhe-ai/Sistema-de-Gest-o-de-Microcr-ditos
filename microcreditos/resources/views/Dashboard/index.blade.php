@@ -51,7 +51,7 @@
                         </a>
                     </div>
                 </div>
-
+                
                 <!-- Pesquisa, Logout e Botão Mobile -->
                 <div class="flex items-center gap-3">
                     <form action="{{ route('dashboard.index') }}" method="GET" class="hidden md:flex items-center">
@@ -100,15 +100,22 @@
             <a href="{{ route('emprestimos.create') }}" class="block text-slate-600 hover:bg-slate-50 px-3 py-2 rounded-md text-sm font-medium">Novo Empréstimo</a>
         </div>
     </nav>
-
+    
+    <!-- Conteúdo Principal -->
     <!-- Conteúdo Principal -->
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
 
-        <!-- Cabeçalho -->
-        <div class="mb-8 flex justify-between items-end">
+        <!-- Cabeçalho com o Botão de Impressão -->
+        <div class="mb-8 flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4">
             <div>
                 <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Visão Geral</h1>
                 <p class="text-sm text-slate-500 mt-1">Resumo financeiro atualizado a {{ date('d/m/Y') }}</p>
+            </div>
+            <div>
+                <a href="{{ route('relatorio.geral') }}" target="_blank" class="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 px-4 rounded-xl shadow-sm hover:shadow transition-all text-sm">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                    Imprimir Extrato Geral
+                </a>
             </div>
         </div>
 
