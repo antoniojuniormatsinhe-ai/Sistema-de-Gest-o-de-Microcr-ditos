@@ -3,6 +3,31 @@
 @section('title', 'Gestão Microcrédito - Dashboard')
 
 @section('content')
+<style>
+@media print {
+  
+    html, body {
+        height: auto !important;
+        overflow: visible !important;
+    }
+
+    /* Restantes regras que já tinhas */
+    nav, header, footer, button, .no-print {
+        display: none !important;
+    }
+    
+    body, main {
+        background-color: #ffffff !important;
+        color: #000000 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    tr {
+        page-break-inside: avoid;
+    }
+}
+</style>
 <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
 
     <!-- Cabeçalho com o Botão de Impressão -->
