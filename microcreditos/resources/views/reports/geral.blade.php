@@ -57,7 +57,7 @@
                                     <span class="text-xs text-gray-400">{{ $client->bi_number }}</span>
                                 </td>
                                 <td class="p-3 border">{{ number_format($loan->principal, 2, ',', '.') }} MT</td>
-                                <td class="p-3 border">{{ number_format($loan->total_amount, 2, ',', '.') }} MT</td>
+                                <td class="p-3 border">{{ number_format($loan->balance, 2, ',', '.') }} MT</td>
                                 <td class="p-3 border font-bold text-rose-600">{{ number_format($loan->balance, 2, ',', '.') }} MT</td>
                                 <td class="p-3 border">{{ \Carbon\Carbon::parse($loan->due_date)->format('d/m/Y') }}</td>
                                 <td class="p-3 border">
