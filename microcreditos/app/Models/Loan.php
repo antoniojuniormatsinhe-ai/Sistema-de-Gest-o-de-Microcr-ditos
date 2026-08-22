@@ -34,11 +34,13 @@ class Loan extends Model
         if ($hoje->greaterThan($dueDate)) {
             $diasEmAtraso = $dueDate->diffInDays($hoje);
             
-            // Taxa de 1% ao dia aplicada sobre o saldo guardado
+            // Taxa de 1% ao dia (0.01)
             $taxaDiaria = 0.01;
-            $jurosAcumulados = $value * ($taxaDiaria * $diasEmAtraso);
 
-            return round($value + $jurosAcumulados, 2);
+            // Fórmula de Juros Compostos: Saldo * (1 + taxa)^dias
+            $montanteAtualizado = $value * pow((1 + $taxaDiaria), $diasEmAtraso);
+
+            return round($montanteAtualizado, 2);
         }
 
         return $value;
