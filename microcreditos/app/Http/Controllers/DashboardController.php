@@ -86,7 +86,8 @@ class DashboardController extends Controller
         $emprestimosColecao = (clone $meusEmprestimos)->get();
         
         $saldoAReceber     = $emprestimosColecao->where('balance', '>', 0)->sum('balance');
-        $totalGeralAPagar  = $emprestimosColecao->where('balance', '>', 0)->sum('total_amount');
+        //$totalGeralAPagar  = $emprestimosColecao->where('balance', '>', 0)->sum('total_amount');
+        $totalGeralAPagar  = $saldoAReceber;
         $lucroEsperado     = $totalGeralAPagar - $capitalNaRua;
 
         // --- NOVOS KPIs (OS 4 CARTÕES ADICIONAIS) ---
