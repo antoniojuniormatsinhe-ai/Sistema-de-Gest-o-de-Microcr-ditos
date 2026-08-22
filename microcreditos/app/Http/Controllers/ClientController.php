@@ -40,13 +40,20 @@ class ClientController extends Controller
             'bi_document' => 'nullable|file|mimes:jpeg,png,jpg,pdf|max:2048' // Máx 2MB
         ]);
 
-        // 2. Processa o upload diretamente para a pasta pública (evita erros 403 no alojamento)
+        // 2. Processa o upload diretamente para a pasta htdocs/clients
         if ($request->hasFile('bi_document')) {
             $file = $request->file('bi_document');
             $filename = time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
             
-            // Move o ficheiro para 'public/clients'
-            $file->move(public_path('clients'), $filename);
+            // Como o Laravel está na pasta 'core', subimos um nível para alcançar a 'htdocs/clients'
+            $destino = base_path('../clients');
+            
+            // Se a pasta clients estiver mesmo dentro de htdocs e core for subpasta:
+            if (!file_exists($destino)) {
+                mkdir($destino, 0755, true);
+            }
+
+            $file->move($destino, $filename);
             
             $validatedData['bi_document'] = 'clients/' . $filename;
         }
@@ -100,16 +107,24 @@ class ClientController extends Controller
 
         // 2. Se enviou um novo documento, substitui o antigo
         if ($request->hasFile('bi_document')) {
-            // Apaga o documento antigo se existir na pasta pública
-            if ($cliente->bi_document && file_exists(public_path($cliente->bi_document))) {
-                @unlink(public_path($cliente->bi_document));
+            // Apaga o documento antigo se existir no servidor
+            if ($cliente->bi_document) {
+                $caminhoAntigo = base_path('../' . $cliente->bi_document);
+                if (file_exists($caminhoAntigo)) {
+                    @unlink($caminhoAntigo);
+                }
             }
 
             $file = $request->file('bi_document');
             $filename = time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
             
-            // Move o novo ficheiro para 'public/clients'
-            $file->move(public_path('clients'), $filename);
+            // Move o novo ficheiro para a pasta htdocs/clients
+            $destino = base_path('../clients');
+            if (!file_exists($destino)) {
+                mkdir($destino, 0755, true);
+            }
+
+            $file->move($destino, $filename);
             
             $validatedData['bi_document'] = 'clients/' . $filename;
         }
@@ -131,8 +146,11 @@ class ClientController extends Controller
         $cliente->loans()->delete(); 
         
         // Apaga o documento associado se existir fisicamente
-        if ($cliente->bi_document && file_exists(public_path($cliente->bi_document))) {
-            @unlink(public_path($cliente->bi_document));
+        if ($cliente->bi_document) {
+            $caminhoAntigo = base_path('../' . $cliente->bi_document);
+            if (file_exists($caminhoAntigo)) {
+                @unlink($caminhoAntigo);
+            }
         }
 
         // Apaga o cliente
