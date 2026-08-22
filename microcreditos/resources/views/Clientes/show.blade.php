@@ -79,7 +79,7 @@
                             </div>
                             <p class="text-xs text-gray-400 mt-1">Clique na imagem para ampliar no ecrã.</p>
                         @else
-                            <a href="{{ asset('storage/' . $cliente->bi_document) }}" target="_blank"
+                            <a href="{{ asset($cliente->bi_document) }}" target="_blank"
                                 class="inline-flex items-center gap-2 text-blue-600 hover:text-blue-800 font-medium text-sm bg-blue-50 px-3 py-2 rounded-lg border border-blue-100">
                                 📄 Ver Documento PDF Anexado
                             </a>

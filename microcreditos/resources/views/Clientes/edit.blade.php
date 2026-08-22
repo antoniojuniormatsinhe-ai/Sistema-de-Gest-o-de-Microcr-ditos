@@ -92,7 +92,7 @@
                                 <span class="text-[11px] text-slate-400 mt-1 max-w-[150px]">Clique na imagem para ampliar no ecrã.</span>
                             </div>
                         @else
-                            <a href="{{ asset('storage/' . $cliente->bi_document) }}" target="_blank" class="inline-flex items-center gap-2 text-blue-600 hover:text-blue-800 font-semibold text-sm bg-blue-50 hover:bg-blue-100 px-4 py-2.5 rounded-lg border border-blue-200 shadow-sm transition-colors">
+                            <a href="{{ asset($cliente->bi_document) }}" target="_blank" class="inline-flex items-center gap-2 text-blue-600 hover:text-blue-800 font-semibold text-sm bg-blue-50 hover:bg-blue-100 px-4 py-2.5 rounded-lg border border-blue-200 shadow-sm transition-colors">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
                                 Abrir Documento PDF
                             </a>
