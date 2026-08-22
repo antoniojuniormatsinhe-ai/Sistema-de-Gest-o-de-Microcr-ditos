@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 // Importações (A forma limpa e profissional)
 use App\Models\Client;
 use App\Models\Loan;
-use App\Models\Transaction; // <-- ADICIONADO para calcular o Total Recebido
+use App\Models\Transaction;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -75,15 +75,19 @@ class DashboardController extends Controller
         $clientes = $query->paginate(10)->withQueryString();
 
         // ---------------------------------------------------------
-        // MATEMÁTICA PARA OS RELATÓRIOS DO DASHBOARD (ISOLADA)
+        // MATEMÁTICA PARA OS RELATÓRIOS DO DASHBOARD (ATUALIZADA)
         // ---------------------------------------------------------
-        // Isolamos a base de empréstimos para não repetir código
         $meusEmprestimos = Loan::query()->whereIn('client_id', $meusClientesIds);
 
         $totalClientes = Client::query()->where('user_id', $userId)->count();
         $capitalNaRua  = (clone $meusEmprestimos)->sum('principal');
-        $saldoAReceber = (clone $meusEmprestimos)->sum('balance');
-        $lucroEsperado = (clone $meusEmprestimos)->sum('total_amount') - $capitalNaRua;
+        
+        // Puxamos a coleção de empréstimos para somar em memória (garante sincronização com as multas)
+        $emprestimosColecao = (clone $meusEmprestimos)->get();
+        
+        $saldoAReceber     = $emprestimosColecao->where('balance', '>', 0)->sum('balance');
+        $totalGeralAPagar  = $emprestimosColecao->where('balance', '>', 0)->sum('total_amount');
+        $lucroEsperado     = $totalGeralAPagar - $capitalNaRua;
 
         // --- NOVOS KPIs (OS 4 CARTÕES ADICIONAIS) ---
         
@@ -93,20 +97,12 @@ class DashboardController extends Controller
         })->sum('amount');
 
         // 2. Capital em Atraso (Vencido e ainda com saldo a pagar)
-        $capitalEmAtraso = (clone $meusEmprestimos)
-            ->where('balance', '>', 0)
-            ->whereDate('due_date', '<', $hoje)
-            ->sum('balance');
+        $capitalEmAtraso = $emprestimosColecao->filter(function($loan) use ($hoje) {
+            return $loan->balance > 0 && Carbon::parse($loan->due_date)->startOfDay()->lt($hoje);
+        })->sum('balance');
 
         // 3. Empréstimos Ativos (Quantos contratos estão em andamento)
-        $emprestimosAtivos = (clone $meusEmprestimos)
-            ->where('balance', '>', 0)
-            ->count();
-
-        // 4. Total Geral a Pagar (Soma total dos contratos ativos)
-        $totalGeralAPagar = (clone $meusEmprestimos)
-            ->where('balance', '>', 0)
-            ->sum('total_amount');
+        $emprestimosAtivos = $emprestimosColecao->where('balance', '>', 0)->count();
 
         // Envia tudo para o ecrã (Dashboard.index)
         return view('Dashboard.index', [
