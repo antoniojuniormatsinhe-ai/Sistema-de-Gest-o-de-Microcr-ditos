@@ -75,20 +75,30 @@ class DashboardController extends Controller
         $clientes = $query->paginate(10)->withQueryString();
 
         // ---------------------------------------------------------
-        // MATEMÁTICA PARA OS RELATÓRIOS DO DASHBOARD (ATUALIZADA)
+        // MATEMÁTICA PARA OS RELATÓRIOS DO DASHBOARD (CORRIGIDA)
         // ---------------------------------------------------------
         $meusEmprestimos = Loan::query()->whereIn('client_id', $meusClientesIds);
 
         $totalClientes = Client::query()->where('user_id', $userId)->count();
-        $capitalNaRua  = (clone $meusEmprestimos)->sum('principal');
         
         // Puxamos a coleção de empréstimos para somar em memória (garante sincronização com as multas)
         $emprestimosColecao = (clone $meusEmprestimos)->get();
         
-        $saldoAReceber     = $emprestimosColecao->where('balance', '>', 0)->sum('balance');
-        //$totalGeralAPagar  = $emprestimosColecao->where('balance', '>', 0)->sum('total_amount');
-        $totalGeralAPagar  = $saldoAReceber;
-        $lucroEsperado     = $totalGeralAPagar - $capitalNaRua;
+        // A. O que saiu da empresa (Soma do Capital Inicial de todos os empréstimos)
+        // Nota: Garante que o nome da coluna é 'principal'. Se for 'capital' na base de dados, altera aqui.
+        $capitalNaRua = $emprestimosColecao->sum('principal');
+        
+        // B. O Retorno Total Esperado (Capital + Juros + Multas já aplicadas)
+        $totalRetornoEsperado = $emprestimosColecao->sum('total_amount');
+        
+        // C. PROJEÇÃO DE LUCRO REAL (Total que vai voltar - Total que saiu)
+        $lucroEsperado = $totalRetornoEsperado - $capitalNaRua;
+        
+        // D. SALDO A RECEBER (Apenas o que falta os clientes pagarem hoje)
+        $saldoAReceber = $emprestimosColecao->where('balance', '>', 0)->sum('balance');
+        
+        // E. TOTAL CONTRATADO (Reflete o valor global com juros acordados)
+        $totalGeralAPagar = $totalRetornoEsperado; 
 
         // --- NOVOS KPIs (OS 4 CARTÕES ADICIONAIS) ---
         
@@ -112,7 +122,6 @@ class DashboardController extends Controller
             'capitalNaRua'      => $capitalNaRua,
             'saldoAReceber'     => $saldoAReceber,
             'lucroEsperado'     => $lucroEsperado,
-            // Variáveis Novas
             'totalRecebido'     => $totalRecebido,
             'capitalEmAtraso'   => $capitalEmAtraso,
             'emprestimosAtivos' => $emprestimosAtivos,
