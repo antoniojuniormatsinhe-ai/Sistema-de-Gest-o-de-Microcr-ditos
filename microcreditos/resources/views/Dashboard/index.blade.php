@@ -89,12 +89,12 @@
                 <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
             </div>
             <div>
-                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Projeção de Lucro</p>
+                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Projeção de Lucro esperado</p>
                 <p class="text-xl font-bold text-slate-900">{{ isset($lucroEsperado) ? number_format($lucroEsperado, 2, ',', ' ') : '0,00' }} <span class="text-xs text-slate-400 font-normal">MT</span></p>
             </div>
         </div>
 
-        <!-- 4. Saldo a Receber -->
+        <!-- 4. Saldo a Receber e para o bem-->
         <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 flex items-center hover:shadow-md transition-shadow">
             <div class="p-3 rounded-full bg-emerald-50 text-emerald-600 mr-4">
                 <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>

@@ -10,3 +10,7 @@ Artisan::command('inspire', function () {
 
 
 Schedule::command('emprestimos:aplicar-juros')->daily();
+
+
+
+Schedule::command('loans:update-penalties')->dailyAt('00:00');
