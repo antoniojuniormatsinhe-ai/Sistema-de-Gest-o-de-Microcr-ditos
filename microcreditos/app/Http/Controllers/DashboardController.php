@@ -56,7 +56,7 @@ class DashboardController extends Controller
         }
         // ====================================================================
 
-        // 2. Capturar o termo de pesquisa enviado pela navbar
+        
         $search = $request->input('search');
 
         // 3. Criar a query base (PROTEGIDA E COM query() PARA O VS CODE)
