@@ -41,13 +41,10 @@
         </header>
     @endif
 
-    <!-- Conteúdo Principal (Compatível com $slot do Breeze e @yield do Laravel Tradicional) -->
+    <!-- Conteúdo Principal (Funciona para $slot do Breeze e @yield das tuas páginas) -->
     <main>
-        @if (isset($slot))
-            {{ $slot }}
-        @else
-            @yield('content')
-        @endif
+        {{ $slot ?? '' }}
+        @yield('content')
     </main>
 
     <!-- Scripts Globais (Menu, Alertas, Atalhos) -->
