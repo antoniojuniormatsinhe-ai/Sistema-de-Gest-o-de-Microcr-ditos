@@ -41,7 +41,7 @@
         </header>
     @endif
 
-    <!-- Conteúdo Principal (Funciona para $slot do Breeze e @yield das tuas páginas) -->
+
     <main>
         {{ $slot ?? '' }}
         @yield('content')
