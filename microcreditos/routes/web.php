@@ -41,6 +41,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::put('/clientes/{id}', [ClientController::class, 'update'])->name('clientes.update');
     Route::delete('/clientes/{id}', [ClientController::class, 'destroy'])->name('clientes.destroy');
     Route::get('/clientes/{id}/imprimir', [ClientController::class, 'print'])->name('clientes.print');
+    Route::put('/clientes/{id}/redefinir-senha', [ClientController::class, 'redefinirSenha'])->name('clientes.redefinirSenha');
 
     // 3. Gestão de Empréstimos
     Route::get('/emprestimos/criar', [LoanController::class, 'create'])->name('emprestimos.create');

@@ -168,4 +168,6 @@ class ClientController extends Controller
         
         return view('Clientes.print', ['cliente' => $cliente]);
     }
+
+    
 }
