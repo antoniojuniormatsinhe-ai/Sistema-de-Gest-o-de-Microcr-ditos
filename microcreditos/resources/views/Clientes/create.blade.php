@@ -5,28 +5,23 @@
 @section('content')
 <main class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
 
-    <!-- Caixa centralizada do formulário -->
+
     <div class="bg-white p-8 rounded-xl shadow-sm border border-slate-200 w-full">
-        
+
         <div class="mb-8 border-b border-slate-100 pb-5">
             <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Registar Cliente</h1>
             <p class="text-sm text-slate-500 mt-1">Preencha os dados para adicionar um novo cliente ao sistema.</p>
         </div>
-
-        <!-- Mostrar mensagens de Sucesso -->
         @if(session('success'))
             <div class="alert-dismissible mb-6 bg-emerald-50 border border-emerald-200 text-emerald-700 px-4 py-3 rounded-lg shadow-sm flex items-center justify-between">
                 <span class="font-medium text-sm">{{ session('success') }}</span>
                 <button onclick="this.parentElement.remove()" class="text-emerald-500 hover:text-emerald-800 font-bold text-lg">&times;</button>
             </div>
         @endif
-
-        <!-- Mostrar mensagens de Erro de Validação -->
         @if($errors->any())
             <div class="mb-6 bg-rose-50 border border-rose-200 text-rose-700 p-4 rounded-lg text-sm shadow-sm">
                 <div class="flex items-center gap-2 mb-2 font-semibold">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                    Por favor, corrija os seguintes erros:
                 </div>
                 <ul class="list-disc pl-7 space-y-1">
                     @foreach($errors->all() as $error)
@@ -38,7 +33,7 @@
 
         <form action="{{ route('clientes.store') }}" method="POST" enctype="multipart/form-data" class="space-y-5">
             @csrf
-            
+
             <!-- Nome -->
             <div>
                 <label for="name" class="block text-sm font-semibold text-slate-700 mb-1">Nome Completo</label>
@@ -61,10 +56,10 @@
                         class="w-full border border-slate-300 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all bg-slate-50 focus:bg-white shadow-sm">
                         @error('cell_number')
                         <span class="text-sm text-rose-600 mt-1">{{ $message }}</span>
-                            
+
                         @enderror
                 </div>
-                
+
                 <div class="md:col-span-2">
                     <label for="cell_number2" class="block text-sm font-semibold text-slate-700 mb-1">Segundo Número de Celular <span class="font-normal text-slate-400">(Opcional)</span></label>
                     <input type="text" name="cell_number2" id="cell_number2" value="{{ old('cell_number2') }}" placeholder="Ex: 84 123 4567"
@@ -116,3 +111,4 @@
 
 </main>
 @endsection
+
