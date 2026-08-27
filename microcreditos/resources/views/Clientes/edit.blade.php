@@ -45,6 +45,9 @@
                     <label for="bi_number" class="block text-sm font-semibold text-slate-700 mb-1">Número do BI</label>
                     <input type="text" name="bi_number" id="bi_number" value="{{ old('bi_number', $cliente->bi_number) }}" required 
                         class="w-full border border-slate-300 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all bg-slate-50 focus:bg-white shadow-sm">
+                        @error('bi_number')
+                        <span class="text-sm text-rose-600 mt-1">{{ $message }}</span>
+                        @enderror
                 </div>
 
                 <!-- Celular Principal -->
@@ -52,6 +55,9 @@
                     <label for="cell_number" class="block text-sm font-semibold text-slate-700 mb-1">Celular Principal</label>
                     <input type="text" name="cell_number" id="cell_number" value="{{ old('cell_number', $cliente->cell_number) }}" required 
                         class="w-full border border-slate-300 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all bg-slate-50 focus:bg-white shadow-sm">
+                         @error('cell_number')
+                        <span class="text-sm text-rose-600 mt-1">{{ $message }}</span>      
+                        @enderror
                 </div>
                 
                 <!-- Segundo Celular -->

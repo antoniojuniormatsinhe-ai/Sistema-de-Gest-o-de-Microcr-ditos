@@ -27,17 +27,23 @@ class ClientController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+  public function store(Request $request)
     {
-        // 1. Validação dos dados
+        // 1. Validação dos dados com verificação de duplicados e mensagens amigáveis
         $validatedData = $request->validate([
-            'name' => 'required|string|max:255',
-            'bi_number' => 'required|unique:clients,bi_number',
-            'cell_number' => 'required|string',
+            'name'         => 'required|string|max:255',
+            'bi_number'    => 'required|string|unique:clients,bi_number',
+            'cell_number'  => 'required|string|unique:clients,cell_number', // Regra Unique adicionada
             'cell_number2' => 'nullable|string',
-            'residence' => 'required|string',
-            'guarantee' => 'nullable|string',
-            'bi_document' => 'nullable|file|mimes:jpeg,png,jpg,pdf|max:2048' // Máx 2MB
+            'residence'    => 'required|string',
+            'guarantee'    => 'nullable|string',
+            'bi_document'  => 'nullable|file|mimes:jpeg,png,jpg,pdf|max:2048'
+        ], [
+            // Mensagens personalizadas para o utilizador
+            'bi_number.unique'    => 'Este número de BI já está registado no sistema.',
+            'bi_number.required'  => 'O número de BI é obrigatório.',
+            'cell_number.unique'  => 'Este número de telefone principal já pertence a outro cliente.',
+            'cell_number.required'=> 'O número de telefone principal é obrigatório.'
         ]);
 
         // 2. Processa o upload diretamente para a pasta htdocs/clients
