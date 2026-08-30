@@ -89,14 +89,12 @@
                 </p>
             </div>
 
-            <!-- Garantia -->
             <div>
                 <label for="guarantee" class="block text-sm font-semibold text-slate-700 mb-1">Garantia / Colateral <span class="font-normal text-slate-400">(Opcional)</span></label>
                 <textarea name="guarantee" id="guarantee" rows="3" placeholder="Ex: televisão, sofá, celular...."
                     class="w-full border border-slate-300 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all bg-slate-50 focus:bg-white resize-none shadow-sm">{{ old('guarantee') }}</textarea>
             </div>
 
-            <!-- Botões -->
             <div class="flex justify-end gap-3 pt-6 mt-2 border-t border-slate-100">
                 <a href="{{ route('dashboard.index') }}" class="px-5 py-2.5 bg-white border border-slate-300 rounded-lg text-slate-700 hover:bg-slate-50 font-semibold transition-colors shadow-sm">
                     Cancelar

@@ -29,7 +29,6 @@
                 );
             @endphp
 
-            <!-- Botão de Cobrança por WhatsApp -->
             <a href="https://wa.me/258{{ $telefone }}?text={{ $mensagem }}" target="_blank"
                 class="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-sm font-semibold shadow-sm transition-colors">
                 <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
@@ -40,7 +39,6 @@
             </a>
         </div>
 
-        <!-- Cartão de Dados Pessoais -->
         <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mb-8">
             <h2 class="text-xl font-bold text-gray-800 mb-4 border-b pb-2">👤 Dados do Cliente</h2>
 
@@ -61,7 +59,6 @@
                         class="font-semibold text-gray-900">{{ $cliente->guarantee ?: 'Nenhuma garantia registada.' }}</span>
                 </div>
 
-                <!-- Secção da Cópia do BI / Documento Anexado com Modal -->
                 @if ($cliente->bi_document)
                     <div class="md:col-span-2 mt-4 pt-4 border-t border-gray-100">
                         <span class="text-gray-500 block mb-2 font-medium">Cópia do BI / Documento Anexado</span>
@@ -71,7 +68,7 @@
                         @endphp
 
                         @if (in_array(strtolower($extensao), ['jpg', 'jpeg', 'png']))
-                            <!-- Clica para abrir o Modal em vez de nova aba -->
+
                             <div onclick="abrirModal('{{ asset($cliente->bi_document) }}')"
                                 class="cursor-pointer inline-block group">
                                 <img src="{{ asset($cliente->bi_document) }}" alt="Cópia do BI"
@@ -89,7 +86,6 @@
             </div>
         </div>
 
-        <!-- Alertas Dinâmicos (Para mostrar sucesso ao pagar) -->
         @if (session('success'))
             <div id="alert-box"
                 class="mb-6 bg-emerald-50 border border-emerald-200 text-emerald-700 px-4 py-3 rounded-lg shadow-sm flex items-center justify-between">
@@ -109,7 +105,7 @@
             </div>
         @endif
 
-        <!-- Cartão de Histórico de Empréstimos -->
+
         <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mb-8">
             <h2 class="text-xl font-bold text-gray-800 mb-4 border-b pb-2">💰 Empréstimos do Cliente</h2>
 
@@ -157,7 +153,7 @@
                                                 </svg>
                                             </a>
 
-                                            <!-- Botão de Apagar Empréstimo -->
+
                                             <form action="{{ route('emprestimos.destroy', $loan->id) }}" method="POST"
                                                 class="inline"
                                                 onsubmit="return confirm('ATENÇÃO: Tem a certeza que deseja apagar este empréstimo? Todos os pagamentos associados a ele também desaparecerão.');">
@@ -176,7 +172,6 @@
                                                 </button>
                                             </form>
 
-                                            <!-- Bloco de Pagamento -->
                                             @if ($loan->balance > 0)
                                                 <form action="{{ route('pagamentos.store') }}" method="POST"
                                                     class="flex items-center gap-2">
@@ -219,12 +214,10 @@
             @endif
         </div>
 
-        <!-- Cartão de Histórico Detalhado de Pagamentos (Transações) -->
         <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
             <h2 class="text-xl font-bold text-gray-800 mb-4 border-b pb-2">📋 Extrato de Pagamentos Efetuados</h2>
 
             @php
-                // flatMap junta as transações de todos os empréstimos numa só lista
                 $transacoes = $cliente->loans->flatMap->transactions->sortByDesc('created_at');
             @endphp
 

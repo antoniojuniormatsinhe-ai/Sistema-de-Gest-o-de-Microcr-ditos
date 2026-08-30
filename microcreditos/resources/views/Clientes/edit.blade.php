@@ -5,15 +5,13 @@
 @section('content')
 <main class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
 
-    <!-- Caixa centralizada do formulário -->
     <div class="bg-white p-8 rounded-xl shadow-sm border border-slate-200 w-full">
-        
+
         <div class="mb-8 border-b border-slate-100 pb-5">
             <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Editar Cliente</h1>
             <p class="text-sm text-slate-500 mt-1">Altere os dados do cliente <span class="font-semibold text-slate-700">{{ $cliente->name }}</span>.</p>
         </div>
 
-        <!-- Mostrar mensagens de Erro de Validação -->
         @if($errors->any())
             <div class="mb-6 bg-rose-50 border border-rose-200 text-rose-700 p-4 rounded-lg text-sm shadow-sm">
                 <div class="flex items-center gap-2 mb-2 font-semibold">
@@ -30,59 +28,53 @@
 
         <form action="{{ route('clientes.update', $cliente->id) }}" method="POST" enctype="multipart/form-data" class="space-y-5">
             @csrf
-            @method('PUT') 
-            
-            <!-- Nome -->
+            @method('PUT')
+
             <div>
                 <label for="name" class="block text-sm font-semibold text-slate-700 mb-1">Nome Completo</label>
-                <input type="text" name="name" id="name" value="{{ old('name', $cliente->name) }}" required 
+                <input type="text" name="name" id="name" value="{{ old('name', $cliente->name) }}" required
                     class="w-full border border-slate-300 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all bg-slate-50 focus:bg-white shadow-sm">
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-                <!-- Número do BI -->
                 <div>
                     <label for="bi_number" class="block text-sm font-semibold text-slate-700 mb-1">Número do BI</label>
-                    <input type="text" name="bi_number" id="bi_number" value="{{ old('bi_number', $cliente->bi_number) }}" required 
+                    <input type="text" name="bi_number" id="bi_number" value="{{ old('bi_number', $cliente->bi_number) }}" required
                         class="w-full border border-slate-300 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all bg-slate-50 focus:bg-white shadow-sm">
                         @error('bi_number')
                         <span class="text-sm text-rose-600 mt-1">{{ $message }}</span>
                         @enderror
                 </div>
 
-                <!-- Celular Principal -->
                 <div>
                     <label for="cell_number" class="block text-sm font-semibold text-slate-700 mb-1">Celular Principal</label>
-                    <input type="text" name="cell_number" id="cell_number" value="{{ old('cell_number', $cliente->cell_number) }}" required 
+                    <input type="text" name="cell_number" id="cell_number" value="{{ old('cell_number', $cliente->cell_number) }}" required
                         class="w-full border border-slate-300 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all bg-slate-50 focus:bg-white shadow-sm">
                          @error('cell_number')
-                        <span class="text-sm text-rose-600 mt-1">{{ $message }}</span>      
+                        <span class="text-sm text-rose-600 mt-1">{{ $message }}</span>
                         @enderror
                 </div>
-                
-                <!-- Segundo Celular -->
+
                 <div class="md:col-span-2">
                     <label for="cell_number2" class="block text-sm font-semibold text-slate-700 mb-1">Segundo Celular <span class="font-normal text-slate-400">(Opcional)</span></label>
-                    <input type="text" name="cell_number2" id="cell_number2" value="{{ old('cell_number2', $cliente->cell_number2) }}" 
+                    <input type="text" name="cell_number2" id="cell_number2" value="{{ old('cell_number2', $cliente->cell_number2) }}"
                         class="w-full border border-slate-300 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all bg-slate-50 focus:bg-white shadow-sm">
                 </div>
             </div>
 
-            <!-- Residência -->
             <div>
                 <label for="residence" class="block text-sm font-semibold text-slate-700 mb-1">Residência</label>
-                <input type="text" name="residence" id="residence" value="{{ old('residence', $cliente->residence) }}" required 
+                <input type="text" name="residence" id="residence" value="{{ old('residence', $cliente->residence) }}" required
                     class="w-full border border-slate-300 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all bg-slate-50 focus:bg-white shadow-sm">
             </div>
 
-            <!-- Gestão de Documento / Foto na Edição com Modal -->
             <div class="p-5 bg-slate-50 rounded-xl border border-slate-200 shadow-sm">
                 <label class="block text-sm font-semibold text-slate-700 mb-3">Cópia do BI / Documento</label>
-                
+
                 @if($cliente->bi_document)
                     <div class="mb-4 p-3 bg-white border border-slate-200 rounded-lg inline-block w-full">
                         <span class="text-xs text-slate-500 font-medium block mb-2">Documento atual registado:</span>
-                        
+
                         @php
                             $extensao = pathinfo($cliente->bi_document, PATHINFO_EXTENSION);
                         @endphp
@@ -115,10 +107,9 @@
                 </p>
             </div>
 
-            <!-- Garantia -->
             <div>
                 <label for="guarantee" class="block text-sm font-semibold text-slate-700 mb-1">Garantia / Colateral</label>
-                <textarea name="guarantee" id="guarantee" rows="3" 
+                <textarea name="guarantee" id="guarantee" rows="3"
                     class="w-full border border-slate-300 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all bg-slate-50 focus:bg-white resize-none shadow-sm">{{ old('guarantee', $cliente->guarantee) }}</textarea>
             </div>
 
@@ -134,7 +125,6 @@
         </form>
     </div>
 
-    <!-- MODAL DE PREVISUALIZAÇÃO DE IMAGEM (LIGHTBOX) -->
     <div id="imageModal" class="fixed inset-0 bg-slate-900/90 z-[100] hidden flex-col items-center justify-center p-4 cursor-pointer backdrop-blur-sm transition-opacity" onclick="fecharModal()">
         <div class="relative max-w-4xl w-full flex justify-center" onclick="event.stopPropagation()">
             <img id="modalImage" src="" class="max-h-[85vh] rounded-lg shadow-2xl object-contain border border-white/10">
@@ -143,18 +133,17 @@
         <p class="text-white/60 text-sm mt-4">Clique fora da imagem ou no botão para fechar</p>
     </div>
 
-    <!-- SCRIPT DO MODAL -->
     <script>
         function abrirModal(url) {
             document.getElementById('modalImage').src = url;
             document.getElementById('imageModal').classList.remove('hidden');
             document.getElementById('imageModal').classList.add('flex');
-            document.body.style.overflow = 'hidden'; // Evita scroll na página por trás
+            document.body.style.overflow = 'hidden';
         }
         function fecharModal() {
             document.getElementById('imageModal').classList.add('hidden');
             document.getElementById('imageModal').classList.remove('flex');
-            document.body.style.overflow = 'auto'; // Devolve o scroll à página
+            document.body.style.overflow = 'auto';
         }
     </script>
 </main>
