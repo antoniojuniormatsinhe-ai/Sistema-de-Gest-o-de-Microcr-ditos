@@ -13,35 +13,47 @@ class PagamentoController extends Controller
     {
         // 1. Validar os dados do formulário de pagamento
         $request->validate([
-            'loan_id' => 'required|exists:loans,id',
+            'loan_id'     => 'required|exists:loans,id',
             'amount_paid' => 'required|numeric|min:0.01',
         ]);
 
         $valorPago = $request->amount_paid;
 
-        // DB::transaction garante que não há falhas se a internet cair a meio
+        // DB::transaction garante que a operação ocorra sem falhas intermediárias
         DB::transaction(function () use ($request, &$valorPago) {
-            
-            // 2. Encontra o empréstimo específico que o gestor escolheu pagar
+
+            // 2. Encontra o empréstimo selecionado
             $loan = Loan::findOrFail($request->loan_id);
 
-            // 3. Prevenção: Se o gestor digitar mais dinheiro do que a dívida, o sistema aceita apenas o valor exato
-            if ($valorPago > $loan->balance) {
-                $valorPago = $loan->balance;
+            // 3. Obtém o saldo total com mora dinâmica para impedir pagamentos em excesso
+            $saldoTotalComMora = $loan->balance;
+
+            if ($valorPago > $saldoTotalComMora) {
+                $valorPago = $saldoTotalComMora;
             }
 
-            // 4. Abate a dívida
-            $loan->balance -= $valorPago;
+            // 4. Captura o saldo BASE puro da tabela (ignorando os juros calculados pelo Accessor)
+            $saldoBaseOriginal = $loan->getRawOriginal('balance');
+
+            // 5. Calcula o novo saldo base e evita valores negativos
+            $novoSaldoBase = $saldoBaseOriginal - $valorPago;
+
+            if ($novoSaldoBase < 0) {
+                $novoSaldoBase = 0;
+            }
+
+            // 6. Atualiza e salva o saldo base real no banco de dados
+            $loan->balance = $novoSaldoBase;
             $loan->save();
 
-            // 5. Gera o "Recibo" (Transaction) para o histórico
+            // 7. Registra a transação no histórico
             Transaction::create([
                 'loan_id' => $loan->id,
-                'amount' => $valorPago
+                'amount'  => $valorPago,
             ]);
         });
 
-        // 6. Volta para o perfil do cliente com mensagem de sucesso
+        // 8. Retorna para a visualização com mensagem de confirmação
         return back()->with('success', 'Pagamento de ' . number_format($valorPago, 2, ',', ' ') . ' MT registado com sucesso!');
     }
 }
