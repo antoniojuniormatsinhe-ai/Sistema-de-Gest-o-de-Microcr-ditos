@@ -234,10 +234,10 @@
                     <h3 class="text-base font-bold flex items-center space-x-2">
                         <span>📋 Diretório de Clientes & Carteiras de Dívida</span>
                     </h3>
-                    <p class="text-xs text-slate-400">Lista completa de clientes com opção de busca instantânea</p>
+                    <p class="text-xs text-slate-400">Lista completa de clientes</p>
                 </div>
                 <div class="w-full sm:w-64">
-                    <input type="text" name="search" placeholder="🔍 Pesquisar cliente..."
+                    <input type="text" id="searchInput" placeholder="🔍 Pesquisar cliente..."
                         class="w-full px-3 py-1.5 text-xs text-slate-900 bg-slate-100 rounded-lg border-0 focus:ring-2 focus:ring-emerald-500 outline-none">
                 </div>
             </div>
@@ -484,5 +484,26 @@
                 });
             }
         });
+
+
+        document.getElementById('searchInput').addEventListener('input', function () {
+        const termo = this.value.toLowerCase().trim();
+        const linhas = document.querySelectorAll('tbody tr');
+
+        linhas.forEach(linha => {
+            // Ignora a linha de "Sem clientes" se ela existir
+            if (linha.children.length === 1 && linha.textContent.includes('Sem clientes')) {
+                return;
+            }
+
+            const textoLinha = linha.textContent.toLowerCase();
+
+            if (textoLinha.includes(termo)) {
+                linha.style.display = '';
+            } else {
+                linha.style.display = 'none';
+            }
+        });
+    });
     </script>
 @endpush
