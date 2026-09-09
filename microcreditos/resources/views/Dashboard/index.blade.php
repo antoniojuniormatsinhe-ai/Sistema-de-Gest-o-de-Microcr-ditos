@@ -3,165 +3,206 @@
 @section('title', 'Gestão Microcrédito - Dashboard')
 
 @section('content')
-<style>
-@media print {
-  
-    html, body {
-        height: auto !important;
-        overflow: visible !important;
-    }
+<main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
 
-    /* Restantes regras que já tinhas */
-    nav, header, footer, button, .no-print {
-        display: none !important;
-    }
-    
-    body, main {
-        background-color: #ffffff !important;
-        color: #000000 !important;
-        margin: 0 !important;
-        padding: 0 !important;
-    }
-
-    tr {
-        page-break-inside: avoid;
-    }
-}
-</style>
-<main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-
-    <!-- Cabeçalho com o Botão de Impressão -->
-    <div class="mb-8 flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4">
+    <!-- Cabeçalho e Ações Principais -->
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-            <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Visão Geral</h1>
-            <p class="text-sm text-slate-500 mt-1">Resumo financeiro atualizado a {{ date('d/m/Y') }}</p>
+            <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Painel de Gestão Financeira</h1>
+            <p class="text-sm text-slate-500 mt-1">Resumo consolidado e carteira de clientes atualizados a {{ date('d/m/Y') }}</p>
         </div>
         <div class="flex items-center gap-3">
-    <!-- Botão de Imprimir -->
-    <a href="{{ route('relatorio.geral') }}" target="_blank" class="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 px-4 rounded-xl shadow-sm hover:shadow transition-all text-sm">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
-        </svg>
-        Imprimir Extrato
-    </a>
-    <!-- Botão para o Perfil do Administrador -->
-<a href="{{ route('profile.edit') }}" class="inline-flex items-center px-4 py-2 bg-gray-100 border border-transparent rounded-md font-semibold text-xs text-gray-700 uppercase tracking-widest hover:bg-gray-200 focus:bg-gray-200 active:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition ease-in-out duration-150">
-    ⚙️ Meu Perfil
-</a>
-</div>
+            <a href="{{ route('relatorio.geral') }}" target="_blank" class="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 px-4 rounded-xl shadow-sm hover:shadow transition-all text-sm">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
+                </svg>
+                Imprimir Extrato
+            </a>
+            <a href="{{ route('profile.edit') }}" class="inline-flex items-center gap-2 px-4 py-2.5 bg-white border border-slate-200 rounded-xl font-semibold text-xs text-slate-700 uppercase tracking-widest hover:bg-slate-50 transition shadow-sm">
+                ⚙️ Meu Perfil
+            </a>
+        </div>
     </div>
 
     <!-- Alertas Dinâmicos -->
     @if (session('success'))
-        <div id="alert-box" class="alert-dismissible mb-6 bg-emerald-50 border border-emerald-200 text-emerald-700 px-4 py-3 rounded-lg shadow-sm flex items-center justify-between">
+        <div id="alert-box" class="bg-emerald-50 border border-emerald-200 text-emerald-700 px-4 py-3 rounded-xl shadow-sm flex items-center justify-between">
             <div class="flex items-center gap-3">
-                <svg class="w-5 h-5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
+                <svg class="w-5 h-5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+                </svg>
                 <span class="font-medium text-sm">{{ session('success') }}</span>
             </div>
             <button onclick="this.parentElement.remove()" class="text-emerald-500 hover:text-emerald-800 font-bold text-lg">&times;</button>
         </div>
     @endif
 
-    <!-- KPIS / CARTÕES FINANCEIROS -->
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
-
-        <!-- 1. Total Clientes -->
-        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 flex items-center hover:shadow-md transition-shadow">
-            <div class="p-3 rounded-full bg-blue-50 text-blue-600 mr-4">
-                <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+    <!-- Barra de Filtro de Período -->
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
+        <div class="space-y-1">
+            <div class="flex items-center space-x-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span>
+                <h2 class="text-lg font-bold text-slate-800">Filtro de Carteira por Período</h2>
             </div>
-            <div>
-                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Clientes</p>
-                <p class="text-2xl font-bold text-slate-900">{{ $totalClientes ?? 0 }}</p>
+            <p class="text-xs text-slate-500">Filtre dados por mês/ano ou consulte a consolidação total.</p>
+        </div>
+
+        <form method="GET" action="{{ route('dashboard') }}" class="flex flex-wrap items-center gap-3">
+            <div class="flex items-center space-x-2 bg-slate-50 p-1.5 rounded-xl border border-slate-200">
+                <label for="mesSelect" class="text-xs font-bold text-slate-500 uppercase px-2">Mês:</label>
+                <select id="mesSelect" name="mes" class="bg-white border border-slate-200 text-slate-800 text-sm rounded-lg focus:ring-emerald-500 focus:border-emerald-500 p-2 font-semibold cursor-pointer outline-none">
+                    <option value="todos" {{ request('mes') == 'todos' ? 'selected' : '' }}>🗓️ Todos os Meses</option>
+                    @foreach(range(1, 12) as $m)
+                        <option value="{{ $m }}" {{ request('mes') == $m ? 'selected' : '' }}>
+                            {{ Carbon\Carbon::create()->month($m)->locale('pt')->monthName }}
+                        </option>
+                    @endforeach
+                </select>
+
+                <label for="anoSelect" class="text-xs font-bold text-slate-500 uppercase px-2 pl-3 border-l border-slate-200">Ano:</label>
+                <select id="anoSelect" name="ano" class="bg-white border border-slate-200 text-slate-800 text-sm rounded-lg focus:ring-emerald-500 focus:border-emerald-500 p-2 font-semibold cursor-pointer outline-none">
+                    @foreach([2026, 2025, 2024] as $y)
+                        <option value="{{ $y }}" {{ request('ano', date('Y')) == $y ? 'selected' : '' }}>{{ $y }}</option>
+                    @endforeach
+                </select>
+            </div>
+
+            <button type="submit" class="bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition flex items-center space-x-2 shadow-sm">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/>
+                </svg>
+                <span>Aplicar Filtro</span>
+            </button>
+        </form>
+    </div>
+
+    <!-- Indicador de Seleção Ativa -->
+    <div class="bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-2.5 rounded-xl text-xs font-bold flex items-center justify-between">
+        <span>📊 Exibindo Dados Consolidados da Carteira</span>
+        <span class="bg-emerald-200 text-emerald-900 px-2.5 py-0.5 rounded-full font-mono text-[11px]">{{ $emprestimosAtivos ?? 0 }} Empréstimos Ativos</span>
+    </div>
+
+    <!-- CARTÕES DE MÉTRICAS / KPIS (8 Indicadores) -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+
+        <!-- Total de Clientes -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-2 h-full bg-slate-800"></div>
+            <span class="text-xs font-bold uppercase text-slate-400 tracking-wider">Total de Clientes</span>
+            <div class="mt-2 flex items-baseline justify-between">
+                <span class="text-3xl font-extrabold text-slate-900">{{ $totalClientes ?? 0 }}</span>
+                <span class="text-xs font-semibold text-emerald-600 bg-emerald-50 px-2 py-1 rounded-lg border border-emerald-100">Registados</span>
             </div>
         </div>
 
-        <!-- 2. Capital Investido -->
-        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 flex items-center hover:shadow-md transition-shadow">
-            <div class="p-3 rounded-full bg-amber-50 text-amber-500 mr-4">
-                <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-            </div>
-            <div>
-                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Investido</p>
-                <p class="text-xl font-bold text-slate-900">{{ isset($capitalNaRua) ? number_format($capitalNaRua, 2, ',', ' ') : '0,00' }} <span class="text-xs text-slate-400 font-normal">MT</span></p>
+        <!-- Capital Investido -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-2 h-full bg-amber-500"></div>
+            <span class="text-xs font-bold uppercase text-slate-400 tracking-wider">Capital Concedido</span>
+            <div class="mt-2 flex items-baseline justify-between">
+                <span class="text-2xl font-extrabold text-slate-900">{{ isset($capitalNaRua) ? number_format($capitalNaRua, 2, ',', ' ') : '0,00' }} <span class="text-xs font-normal text-slate-400">MT</span></span>
             </div>
         </div>
 
-        <!-- 3. Projeção de Lucro -->
-        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 flex items-center hover:shadow-md transition-shadow">
-            <div class="p-3 rounded-full bg-indigo-50 text-indigo-600 mr-4">
-                <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
-            </div>
-            <div>
-                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Projeção de Lucro esperado</p>
-                <p class="text-xl font-bold text-slate-900">{{ isset($lucroEsperado) ? number_format($lucroEsperado, 2, ',', ' ') : '0,00' }} <span class="text-xs text-slate-400 font-normal">MT</span></p>
+        <!-- Total Arrecadado -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-2 h-full bg-blue-500"></div>
+            <span class="text-xs font-bold uppercase text-slate-400 tracking-wider">Total Recebido</span>
+            <div class="mt-2 flex items-baseline justify-between">
+                <span class="text-2xl font-extrabold text-blue-600">{{ isset($totalRecebido) ? number_format($totalRecebido, 2, ',', ' ') : '0,00' }} <span class="text-xs font-normal text-slate-400">MT</span></span>
             </div>
         </div>
 
-        <!-- 4. Saldo a Receber e para o bem-->
-        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 flex items-center hover:shadow-md transition-shadow">
-            <div class="p-3 rounded-full bg-emerald-50 text-emerald-600 mr-4">
-                <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-            </div>
-            <div>
-                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Por Receber</p>
-                <p class="text-xl font-bold text-slate-900">{{ isset($saldoAReceber) ? number_format($saldoAReceber, 2, ',', ' ') : '0,00' }} <span class="text-xs text-slate-400 font-normal">MT</span></p>
+        <!-- Em Atraso / Risco -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-2 h-full bg-rose-500"></div>
+            <span class="text-xs font-bold uppercase text-slate-400 tracking-wider">Em Atraso</span>
+            <div class="mt-2 flex items-baseline justify-between">
+                <span class="text-2xl font-extrabold text-rose-600">{{ isset($capitalEmAtraso) ? number_format($capitalEmAtraso, 2, ',', ' ') : '0,00' }} <span class="text-xs font-normal text-slate-400">MT</span></span>
             </div>
         </div>
 
-        <!-- 5. Total Recebido -->
-        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 flex items-center hover:shadow-md transition-shadow">
-            <div class="p-3 rounded-full bg-teal-50 text-teal-600 mr-4">
-                <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
-            </div>
-            <div>
-                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Total Recebido</p>
-                <p class="text-xl font-bold text-slate-900">{{ isset($totalRecebido) ? number_format($totalRecebido, 2, ',', ' ') : '0,00' }} <span class="text-xs text-slate-400 font-normal">MT</span></p>
+        <!-- Projeção de Lucro -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-2 h-full bg-indigo-500"></div>
+            <span class="text-xs font-bold uppercase text-slate-400 tracking-wider">Lucro Esperado</span>
+            <div class="mt-2 flex items-baseline justify-between">
+                <span class="text-2xl font-extrabold text-slate-900">{{ isset($lucroEsperado) ? number_format($lucroEsperado, 2, ',', ' ') : '0,00' }} <span class="text-xs font-normal text-slate-400">MT</span></span>
             </div>
         </div>
 
-        <!-- 6. Em Atraso -->
-        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 flex items-center hover:shadow-md transition-shadow">
-            <div class="p-3 rounded-full bg-rose-50 text-rose-600 mr-4">
-                <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
-            </div>
-            <div>
-                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Em Atraso</p>
-                <p class="text-xl font-bold text-rose-600">{{ isset($capitalEmAtraso) ? number_format($capitalEmAtraso, 2, ',', ' ') : '0,00' }} <span class="text-xs text-slate-400 font-normal">MT</span></p>
+        <!-- Por Receber -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-2 h-full bg-emerald-500"></div>
+            <span class="text-xs font-bold uppercase text-slate-400 tracking-wider">Saldo a Receber</span>
+            <div class="mt-2 flex items-baseline justify-between">
+                <span class="text-2xl font-extrabold text-emerald-600">{{ isset($saldoAReceber) ? number_format($saldoAReceber, 2, ',', ' ') : '0,00' }} <span class="text-xs font-normal text-slate-400">MT</span></span>
             </div>
         </div>
 
-        <!-- 7. Empréstimos Ativos -->
-        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 flex items-center hover:shadow-md transition-shadow">
-            <div class="p-3 rounded-full bg-cyan-50 text-cyan-600 mr-4">
-                <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg>
-            </div>
-            <div>
-                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Empréstimos Ativos</p>
-                <p class="text-2xl font-bold text-slate-900">{{ $emprestimosAtivos ?? 0 }}</p>
+        <!-- Total Contratado -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-2 h-full bg-purple-500"></div>
+            <span class="text-xs font-bold uppercase text-slate-400 tracking-wider">Total Contratado</span>
+            <div class="mt-2 flex items-baseline justify-between">
+                <span class="text-2xl font-extrabold text-slate-900">{{ isset($totalGeralAPagar) ? number_format($totalGeralAPagar, 2, ',', ' ') : '0,00' }} <span class="text-xs font-normal text-slate-400">MT</span></span>
             </div>
         </div>
 
-        <!-- 8. Total Contratado -->
-        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 flex items-center hover:shadow-md transition-shadow">
-            <div class="p-3 rounded-full bg-purple-50 text-purple-600 mr-4">
-                <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
-            </div>
-            <div>
-                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Total Contratado</p>
-                <p class="text-xl font-bold text-slate-900">{{ isset($totalGeralAPagar) ? number_format($totalGeralAPagar, 2, ',', ' ') : '0,00' }} <span class="text-xs text-slate-400 font-normal">MT</span></p>
+        <!-- Empréstimos Ativos -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-2 h-full bg-cyan-500"></div>
+            <span class="text-xs font-bold uppercase text-slate-400 tracking-wider">Contratos Ativos</span>
+            <div class="mt-2 flex items-baseline justify-between">
+                <span class="text-3xl font-extrabold text-slate-900">{{ $emprestimosAtivos ?? 0 }}</span>
+                <span class="text-xs font-semibold text-cyan-600 bg-cyan-50 px-2 py-1 rounded-lg border border-cyan-100">Ativos</span>
             </div>
         </div>
 
     </div>
 
-    <!-- TABELA DE CLIENTES -->
-    <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden mb-6">
-        <div class="px-6 py-5 border-b border-slate-200 flex justify-between items-center">
-            <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
-                <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
-                Diretório de Clientes
-            </h2>
+    <!-- GRÁFICOS VISUAIS -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Gráfico de Comparativo -->
+        <div class="lg:col-span-2 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
+                <div>
+                    <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wider">Evolução da Carteira Financeira</h3>
+                    <p class="text-xs text-slate-400">Capital Concedido vs Total Reembolsado</p>
+                </div>
+                <span class="text-xs bg-slate-100 text-slate-600 px-2.5 py-1 rounded-lg font-mono">Valores em MT</span>
+            </div>
+            <div class="h-64">
+                <canvas id="barChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Gráfico de Distribuição do Estado -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
+                <div>
+                    <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wider">Estado Geral dos Contratos</h3>
+                    <p class="text-xs text-slate-400">Proporção da Carteira</p>
+                </div>
+            </div>
+            <div class="h-64 flex items-center justify-center">
+                <canvas id="pieChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- TABELA PRINCIPAL DE CLIENTES -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-5 border-b border-slate-200 bg-slate-900 text-white flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div>
+                <h3 class="text-base font-bold flex items-center space-x-2">
+                    <span>📋 Diretório de Clientes & Carteiras de Dívida</span>
+                </h3>
+                <p class="text-xs text-slate-400">Lista completa de clientes com opção de busca instantânea</p>
+            </div>
+            <div class="w-full sm:w-64">
+                <input type="text" name="search" placeholder="🔍 Pesquisar cliente..." class="w-full px-3 py-1.5 text-xs text-slate-900 bg-slate-100 rounded-lg border-0 focus:ring-2 focus:ring-emerald-500 outline-none">
+            </div>
         </div>
 
         <div class="overflow-x-auto">
@@ -175,7 +216,6 @@
                     </tr>
                 </thead>
                 <tbody class="bg-white divide-y divide-slate-100">
-
                     @forelse ($clientes as $cliente)
                         @php
                             $saldoTotal = $cliente->loans->sum('balance');
@@ -185,21 +225,20 @@
                         @endphp
 
                         <tr class="hover:bg-slate-50 transition-colors duration-150">
-
-                            <!-- Cliente -->
+                            <!-- Nome do Cliente -->
                             <td class="px-6 py-4 whitespace-nowrap">
                                 <div class="flex items-center">
-                                    <div class="h-9 w-9 rounded-full bg-blue-100 flex items-center justify-center text-blue-700 font-bold uppercase text-sm shadow-inner">
+                                    <div class="h-9 w-9 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-800 font-bold uppercase text-sm shadow-inner">
                                         {{ substr($cliente->name, 0, 1) }}
                                     </div>
                                     <div class="ml-4">
-                                        <div class="text-sm font-semibold text-slate-900">{{ $cliente->name }}</div>
+                                        <div class="text-sm font-bold text-slate-900">{{ $cliente->name }}</div>
                                         <div class="text-xs text-slate-500 font-medium">{{ $cliente->cell_number }}</div>
                                     </div>
                                 </div>
                             </td>
 
-                            <!-- Estado -->
+                            <!-- Estado da Dívida -->
                             <td class="px-6 py-4 whitespace-nowrap">
                                 @if ($saldoTotal > 0)
                                     @if ($temAtraso)
@@ -223,38 +262,36 @@
                                 {{ $saldoTotal > 0 ? number_format($saldoTotal, 2, ',', ' ') . ' MT' : '--' }}
                             </td>
 
-                            <!-- Botões de Ação -->
+                            <!-- Ações -->
                             <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                                 <div class="flex justify-end items-center gap-2">
-                                    
-                                    <a href="{{ route('clientes.show', $cliente->id) }}" class="inline-flex items-center gap-1 bg-emerald-50 text-emerald-600 hover:bg-emerald-600 hover:text-white px-3 py-1.5 rounded-md text-sm font-semibold transition-colors border border-emerald-200 hover:border-emerald-600 shadow-sm">
+                                    <a href="{{ route('clientes.show', $cliente->id) }}" class="inline-flex items-center gap-1 bg-emerald-50 text-emerald-600 hover:bg-emerald-600 hover:text-white px-3 py-1.5 rounded-lg text-xs font-bold transition-colors border border-emerald-200 hover:border-emerald-600 shadow-sm">
                                         <span>Empréstimos</span>
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
                                     </a>
 
-                                    <a href="{{ route('clientes.print', $cliente->id) }}" target="_blank" class="text-slate-500 hover:text-slate-800 hover:bg-slate-100 p-2 rounded-md transition-colors" title="Imprimir Relatório">
+                                    <a href="{{ route('clientes.print', $cliente->id) }}" target="_blank" class="text-slate-500 hover:text-slate-800 hover:bg-slate-100 p-2 rounded-lg transition-colors" title="Imprimir Relatório">
                                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
                                     </a>
-                                    
-                                    <a href="{{ route('clientes.edit', $cliente->id) }}" class="text-slate-500 hover:text-amber-600 hover:bg-amber-50 p-2 rounded-md transition-colors" title="Editar Cliente">
+
+                                    <a href="{{ route('clientes.edit', $cliente->id) }}" class="text-slate-500 hover:text-amber-600 hover:bg-amber-50 p-2 rounded-lg transition-colors" title="Editar Cliente">
                                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
                                     </a>
-                                    
+
                                     <form action="{{ route('clientes.destroy', $cliente->id) }}" method="POST" class="inline" onsubmit="return confirm('ATENÇÃO: Tem a certeza que deseja excluir o cliente {{ $cliente->name }}? Esta ação apagará todo o histórico.');">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="text-slate-500 hover:text-rose-600 hover:bg-rose-50 p-2 rounded-md transition-colors" title="Excluir Cliente">
+                                        <button type="submit" class="text-slate-500 hover:text-rose-600 hover:bg-rose-50 p-2 rounded-lg transition-colors" title="Excluir Cliente">
                                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
                                         </button>
                                     </form>
-
                                 </div>
                             </td>
                         </tr>
                     @empty
                         <tr>
                             <td colspan="4" class="px-6 py-12 text-center">
-                                <svg class="mx-auto h-12 w-12 text-slate-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                                <svg class="mx-auto h-12 w-12 text-slate-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
                                 </svg>
                                 <h3 class="mt-2 text-sm font-semibold text-slate-900">Sem clientes</h3>
@@ -262,7 +299,6 @@
                             </td>
                         </tr>
                     @endforelse
-
                 </tbody>
             </table>
         </div>
@@ -272,15 +308,63 @@
                 {{ $clientes->links() }}
             </div>
         @endif
-
     </div>
+
 </main>
 @endsection
 
 @push('scripts')
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
     document.addEventListener('DOMContentLoaded', function() {
-        // Filtro Instantâneo na Tabela (Live Search Local) - Específico desta View
+        // Inicialização dos Gráficos com Chart.js
+        const ctxBar = document.getElementById('barChart').getContext('2d');
+        new Chart(ctxBar, {
+            type: 'bar',
+            data: {
+                labels: ['Capital Concedido', 'Total Recebido', 'Saldo a Receber'],
+                datasets: [{
+                    label: 'Valores em Meticais (MT)',
+                    data: [
+                        {{ $capitalNaRua ?? 0 }},
+                        {{ $totalRecebido ?? 0 }},
+                        {{ $saldoAReceber ?? 0 }}
+                    ],
+                    backgroundColor: ['#0f172a', '#10b981', '#f59e0b'],
+                    borderRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true } }
+            }
+        });
+
+        const ctxPie = document.getElementById('pieChart').getContext('2d');
+        new Chart(ctxPie, {
+            type: 'doughnut',
+            data: {
+                labels: ['Em Dia / Concluídos', 'Em Atraso'],
+                datasets: [{
+                    data: [
+                        {{ $contratosEmDia ?? 0 }},
+                        {{ $contratosEmAtraso ?? 0 }}
+                    ],
+                    backgroundColor: ['#10b981', '#f43f5e'],
+                    borderWidth: 2,
+                    borderColor: '#ffffff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { position: 'bottom' } }
+            }
+        });
+
+        // Live Search Local na Tabela
         const searchInput = document.querySelector('input[name="search"]');
         if (searchInput) {
             searchInput.addEventListener('input', function(e) {
@@ -289,13 +373,8 @@
 
                 linhas.forEach(linha => {
                     if (linha.querySelector('td[colspan]')) return;
-                    
                     const textoLinha = linha.innerText.toLowerCase();
-                    if (textoLinha.includes(termo)) {
-                        linha.style.display = '';
-                    } else {
-                        linha.style.display = 'none';
-                    }
+                    linha.style.display = textoLinha.includes(termo) ? '' : 'none';
                 });
             });
         }

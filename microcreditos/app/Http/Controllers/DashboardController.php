@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-// Importações (A forma limpa e profissional)
 use App\Models\Client;
 use App\Models\Loan;
 use App\Models\Transaction;
@@ -12,57 +11,62 @@ use Illuminate\Support\Facades\Auth;
 
 class DashboardController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
     public function index(Request $request)
     {
-        // 0. Descobrir quem está logado e puxar APENAS os IDs dos clientes dessa pessoa
+        // 0. Utilizador autenticado
         $userId = Auth::id();
         $meusClientesIds = Client::query()->where('user_id', $userId)->pluck('id');
 
-        /// ====================================================================
+        // ====================================================================
         // 1. SISTEMA AUTOMÁTICO DE MULTAS (1% ao dia sobre o saldo devedor)
         // ====================================================================
         $hoje = Carbon::now()->startOfDay();
 
-        // Procura empréstimos em atraso MAS APENAS dos clientes deste utilizador
         $emprestimosEmAtraso = Loan::query()->whereIn('client_id', $meusClientesIds)
             ->where('balance', '>', 0)
             ->whereDate('due_date', '<', $hoje)
             ->get();
 
         foreach ($emprestimosEmAtraso as $loan) {
-            // Se last_penalty_date for nula, usamos a data de vencimento como ponto de partida
-            $dataInicio = $loan->last_penalty_date 
-                ? Carbon::parse($loan->last_penalty_date)->startOfDay() 
+            $dataInicio = $loan->last_penalty_date
+                ? Carbon::parse($loan->last_penalty_date)->startOfDay()
                 : Carbon::parse($loan->due_date)->startOfDay();
 
             $diasDeAtraso = $dataInicio->diffInDays($hoje);
 
             if ($diasDeAtraso > 0) {
                 for ($i = 0; $i < $diasDeAtraso; $i++) {
-                    // Aplica 1% sobre o saldo ATUAL (Juro Composto)
-                    $multa = $loan->balance * 0.01; 
-                    
+                    $multa = $loan->balance * 0.01;
                     $loan->balance += $multa;
-                    $loan->total_amount += $multa; 
+                    $loan->total_amount += $multa;
                 }
-                
-                // Atualiza a data da última multa para hoje
+
                 $loan->last_penalty_date = $hoje;
                 $loan->save();
             }
         }
-        // ====================================================================
 
-        
+        // 2. Capturar Filtros
         $search = $request->input('search');
+        $mes    = $request->input('mes');
+        $ano    = $request->input('ano');
 
-        // 3. Criar a query base (PROTEGIDA E COM query() PARA O VS CODE)
+        // 3. Query da Tabela de Clientes (Filtrada por Pesquisa, Mês e Ano)
         $query = Client::query()->where('user_id', $userId)->with('loans');
 
-        // 4. Se o gestor pesquisou algo, filtrar por Nome, BI ou Telemóvel
+        // Filtra clientes que contraíram empréstimos no período selecionado
+        if ((!empty($ano) && $ano !== 'todos') || (!empty($mes) && $mes !== 'todos')) {
+            $query->whereHas('loans', function($q) use ($mes, $ano) {
+                if (!empty($ano) && $ano !== 'todos') {
+                    $q->whereYear('created_at', $ano);
+                }
+                if (!empty($mes) && $mes !== 'todos') {
+                    $q->whereMonth('created_at', $mes);
+                }
+            });
+        }
+
+        // Aplica o filtro de busca por Nome, BI ou Telemóvel
         if ($search) {
             $query->where(function($q) use ($search) {
                 $q->where('name', 'like', "%{$search}%")
@@ -71,51 +75,56 @@ class DashboardController extends Controller
             });
         }
 
-        // 5. Paginar os resultados
         $clientes = $query->paginate(10)->withQueryString();
 
-        // ---------------------------------------------------------
-        // MATEMÁTICA PARA OS RELATÓRIOS DO DASHBOARD (CORRIGIDA)
-        // ---------------------------------------------------------
-        $meusEmprestimos = Loan::query()->whereIn('client_id', $meusClientesIds);
+        // 4. Query dos Empréstimos Filtrada para os KPIs
+        $meusEmprestimosQuery = Loan::query()->whereIn('client_id', $meusClientesIds);
 
-        $totalClientes = Client::query()->where('user_id', $userId)->count();
-        
-        // Puxamos a coleção de empréstimos para somar em memória (garante sincronização com as multas)
-        $emprestimosColecao = (clone $meusEmprestimos)->get();
-        
-        // A. O que saiu da empresa (Soma do Capital Inicial de todos os empréstimos)
-        // Nota: Garante que o nome da coluna é 'principal'. Se for 'capital' na base de dados, altera aqui.
-        $capitalNaRua = $emprestimosColecao->sum('principal');
-        
-        // B. O Retorno Total Esperado (Capital + Juros + Multas já aplicadas)
+        if (!empty($ano) && $ano !== 'todos') {
+            $meusEmprestimosQuery->whereYear('created_at', $ano);
+        }
+
+        if (!empty($mes) && $mes !== 'todos') {
+            $meusEmprestimosQuery->whereMonth('created_at', $mes);
+        }
+
+        $emprestimosColecao = $meusEmprestimosQuery->get();
+        $totalClientes      = Client::query()->where('user_id', $userId)->count();
+
+        // Métricas financeiras
+        $capitalNaRua         = $emprestimosColecao->sum('principal');
         $totalRetornoEsperado = $emprestimosColecao->sum('total_amount');
-        
-        // C. PROJEÇÃO DE LUCRO REAL (Total que vai voltar - Total que saiu)
-        $lucroEsperado = $totalRetornoEsperado - $capitalNaRua;
-        
-        // D. SALDO A RECEBER (Apenas o que falta os clientes pagarem hoje)
-        $saldoAReceber = $emprestimosColecao->where('balance', '>', 0)->sum('balance');
-        
-        // E. TOTAL CONTRATADO (Reflete o valor global com juros acordados)
-        $totalGeralAPagar = $totalRetornoEsperado; 
+        $lucroEsperado        = $totalRetornoEsperado - $capitalNaRua;
+        $saldoAReceber        = $emprestimosColecao->where('balance', '>', 0)->sum('balance');
+        $totalGeralAPagar     = $totalRetornoEsperado;
 
-        // --- NOVOS KPIs (OS 4 CARTÕES ADICIONAIS) ---
-        
-        // 1. Total Recebido (Soma de todas as transações feitas pelos teus clientes)
-        $totalRecebido = Transaction::query()->whereHas('loan', function($q) use ($meusClientesIds) {
+        // 5. Transações e Total Recebido
+        $transactionsQuery = Transaction::query()->whereHas('loan', function($q) use ($meusClientesIds) {
             $q->whereIn('client_id', $meusClientesIds);
-        })->sum('amount');
+        });
 
-        // 2. Capital em Atraso (Vencido e ainda com saldo a pagar)
+        if (!empty($ano) && $ano !== 'todos') {
+            $transactionsQuery->whereYear('created_at', $ano);
+        }
+        if (!empty($mes) && $mes !== 'todos') {
+            $transactionsQuery->whereMonth('created_at', $mes);
+        }
+
+        $totalRecebido = $transactionsQuery->sum('amount');
+
+        // 6. Contratos e Indicadores do Gráfico
         $capitalEmAtraso = $emprestimosColecao->filter(function($loan) use ($hoje) {
             return $loan->balance > 0 && Carbon::parse($loan->due_date)->startOfDay()->lt($hoje);
         })->sum('balance');
 
-        // 3. Empréstimos Ativos (Quantos contratos estão em andamento)
         $emprestimosAtivos = $emprestimosColecao->where('balance', '>', 0)->count();
 
-        // Envia tudo para o ecrã (Dashboard.index)
+        $contratosEmAtraso = $emprestimosColecao->filter(function($loan) use ($hoje) {
+            return $loan->balance > 0 && Carbon::parse($loan->due_date)->startOfDay()->lt($hoje);
+        })->count();
+
+        $contratosEmDia = $emprestimosColecao->count() - $contratosEmAtraso;
+
         return view('Dashboard.index', [
             'clientes'          => $clientes,
             'totalClientes'     => $totalClientes,
@@ -125,55 +134,16 @@ class DashboardController extends Controller
             'totalRecebido'     => $totalRecebido,
             'capitalEmAtraso'   => $capitalEmAtraso,
             'emprestimosAtivos' => $emprestimosAtivos,
-            'totalGeralAPagar'  => $totalGeralAPagar
+            'totalGeralAPagar'  => $totalGeralAPagar,
+            'contratosEmDia'    => $contratosEmDia,
+            'contratosEmAtraso' => $contratosEmAtraso,
         ]);
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
-    {
-        //
-    }
-
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        //
-    }
+    public function create() {}
+    public function store(Request $request) {}
+    public function show(string $id) {}
+    public function edit(string $id) {}
+    public function update(Request $request, string $id) {}
+    public function destroy(string $id) {}
 }
