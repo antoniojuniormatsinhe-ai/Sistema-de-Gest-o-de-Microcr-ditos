@@ -28,7 +28,7 @@ class Loan extends Model
     }
 
     /**
-     * ATRIBUTO DINÂMICO: Exibe o Saldo Atualizado com Juros Simples de Mora (1% ao dia)
+     * ATRIBUTO DINÂMICO: Exibe o Saldo Atualizado com Multa Acumulativa (1% ao dia) sobre Total + Juros
      */
     public function getBalanceAttribute($value)
     {
@@ -38,20 +38,34 @@ class Loan extends Model
 
         $hoje = Carbon::today();
 
-        // Converte a data com segurança
-        $dueDate = Carbon::parse($this->attributes['due_date'])->startOfDay();
+        // 1. Forçar a leitura da data no formato correto (Ano-Mês-Dia ou Dia/Mês/Ano)
+        $rawDueDate = $this->attributes['due_date'];
 
-        // Se estiver em atraso
+        if (str_contains($rawDueDate, '/')) {
+            $dueDate = Carbon::createFromFormat('d/m/Y', $rawDueDate)->startOfDay();
+        } else {
+            $dueDate = Carbon::parse($rawDueDate)->startOfDay();
+        }
+
+        // 2. A multa SÓ é aplicada se HOJE for estritamente maior que a Data Limite
         if ($hoje->greaterThan($dueDate)) {
             $diasEmAtraso = $dueDate->diffInDays($hoje);
 
-            // JUROS SIMPLES: 1% ao dia sobre o saldo devedor base
-            $taxaDiaria = 0.01;
-            $multaAtraso = $value * ($taxaDiaria * $diasEmAtraso);
+            $totalAmount = $this->attributes['total_amount'];
 
-            return round($value + $multaAtraso, 2);
+            // Descobre quanto o cliente já pagou (Total Projetado Inicial - Saldo Base Gravado)
+            $valorPago = $totalAmount - $value;
+
+            // Aplica 1% por dia acumulado sobre o Total Projetado (Capital + Juros)
+            $totalComMulta = $totalAmount * pow(1.01, $diasEmAtraso);
+
+            // O novo saldo será o Total com Multa subtraído dos pagamentos já feitos
+            $novoSaldo = $totalComMulta - $valorPago;
+
+            return round(max(0, $novoSaldo), 2);
         }
 
+        // Se estiver no prazo regular (antes ou no dia do vencimento), devolve o valor sem multa
         return round($value, 2);
     }
 }
