@@ -20,7 +20,7 @@ class Loan extends Model
     }
 
     /**
-     * Retorna o Saldo Base gravado no Banco de Dados (Sem mutação)
+     * Retorna o Saldo Base gravado na Base de Dados (Sem mutação)
      */
     public function getSaldoBaseAttribute()
     {
@@ -28,7 +28,7 @@ class Loan extends Model
     }
 
     /**
-     * ATRIBUTO DINÂMICO: Exibe o Saldo Atualizado com Multa Acumulativa (1% ao dia) sobre Total + Juros
+     * ATRIBUTO DINÂMICO: Exibe o Saldo Atualizado com Multa de Juros Simples (1% ao dia)
      */
     public function getBalanceAttribute($value)
     {
@@ -37,35 +37,34 @@ class Loan extends Model
         }
 
         $hoje = Carbon::today();
-
-        // 1. Forçar a leitura da data no formato correto (Ano-Mês-Dia ou Dia/Mês/Ano)
         $rawDueDate = $this->attributes['due_date'];
 
+        // 1. Normaliza a data de vencimento
         if (str_contains($rawDueDate, '/')) {
             $dueDate = Carbon::createFromFormat('d/m/Y', $rawDueDate)->startOfDay();
         } else {
             $dueDate = Carbon::parse($rawDueDate)->startOfDay();
         }
 
-        // 2. A multa SÓ é aplicada se HOJE for estritamente maior que a Data Limite
+        // 2. A multa SÓ é aplicada no dia SEGUINTE ao vencimento
         if ($hoje->greaterThan($dueDate)) {
             $diasEmAtraso = $dueDate->diffInDays($hoje);
-
             $totalAmount = $this->attributes['total_amount'];
 
-            // Descobre quanto o cliente já pagou (Total Projetado Inicial - Saldo Base Gravado)
+            // Descobre quanto o cliente já pagou
             $valorPago = $totalAmount - $value;
 
-            // Aplica 1% por dia acumulado sobre o Total Projetado (Capital + Juros)
-            $totalComMulta = $totalAmount * pow(1.01, $diasEmAtraso);
+            // JUROS SIMPLES: 1% diário fixo multiplicando pelos dias (sem pow/potência)
+            $multaSimples = $totalAmount * (0.01 * $diasEmAtraso);
+            $totalComMulta = $totalAmount + $multaSimples;
 
-            // O novo saldo será o Total com Multa subtraído dos pagamentos já feitos
+            // Subtrai os pagamentos efetuados
             $novoSaldo = $totalComMulta - $valorPago;
 
             return round(max(0, $novoSaldo), 2);
         }
 
-        // Se estiver no prazo regular (antes ou no dia do vencimento), devolve o valor sem multa
+        // Se estiver no prazo regular ou vencer hoje, devolve o saldo sem multa
         return round($value, 2);
     }
 }
