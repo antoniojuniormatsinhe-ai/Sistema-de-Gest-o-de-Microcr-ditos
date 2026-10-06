@@ -7,7 +7,16 @@ use Carbon\Carbon;
 
 class Loan extends Model
 {
-    protected $fillable = ['client_id', 'principal', 'interest_rate', 'total_amount', 'balance', 'due_date', 'status', 'last_penalty_date'];
+    protected $fillable = [
+        'client_id',
+        'principal',
+        'interest_rate',
+        'total_amount',
+        'balance',
+        'due_date',
+        'status',
+        'last_penalty_date'
+    ];
 
     public function client()
     {
@@ -24,7 +33,7 @@ class Loan extends Model
      */
     public function getSaldoBaseAttribute()
     {
-        return $this->attributes['balance'];
+        return (float) $this->attributes['balance'];
     }
 
     /**
@@ -32,7 +41,9 @@ class Loan extends Model
      */
     public function getBalanceAttribute($value)
     {
-        if ($value <= 0) {
+        $saldoBase = (float) $value;
+
+        if ($saldoBase <= 0) {
             return 0.00;
         }
 
@@ -49,12 +60,12 @@ class Loan extends Model
         // 2. A multa SÓ é aplicada no dia SEGUINTE ao vencimento
         if ($hoje->greaterThan($dueDate)) {
             $diasEmAtraso = $dueDate->diffInDays($hoje);
-            $totalAmount = $this->attributes['total_amount'];
+            $totalAmount = (float) $this->attributes['total_amount'];
 
-            // Descobre quanto o cliente já pagou
-            $valorPago = $totalAmount - $value;
+            // Descobre quanto o cliente já pagou (Total Contratado - Saldo Base Atual)
+            $valorPago = $totalAmount - $saldoBase;
 
-            // JUROS SIMPLES: 1% diário fixo multiplicando pelos dias (sem pow/potência)
+            // JUROS SIMPLES: 1% diário fixo multiplicando pelos dias
             $multaSimples = $totalAmount * (0.01 * $diasEmAtraso);
             $totalComMulta = $totalAmount + $multaSimples;
 
@@ -65,6 +76,6 @@ class Loan extends Model
         }
 
         // Se estiver no prazo regular ou vencer hoje, devolve o saldo sem multa
-        return round($value, 2);
+        return round($saldoBase, 2);
     }
 }

@@ -34,7 +34,7 @@ class LoanController extends Controller
             'principal'         => $capital,
             'interest_rate'     => $juros,
             'total_amount'      => $valorTotal,
-            'balance'           => $valorTotal, // Saldo base inicial
+            'balance'           => $valorTotal,
             'due_date'          => $validatedData['due_date'],
             'status'            => 'active',
             'last_penalty_date' => null
@@ -71,10 +71,8 @@ class LoanController extends Controller
         $novoCapital = $request->principal;
         $taxaJuro = $request->interest_rate ?? $loan->interest_rate ?? 30;
 
-        // Recalcula o total inicial contratado
         $novoTotal = $novoCapital + ($novoCapital * ($taxaJuro / 100));
 
-        // Calcula quanto foi efetivamente pago usando as transações ou a diferença do saldo base
         $totalPagamentos = $loan->transactions()->sum('amount')
             ?? ($loan->total_amount - $loan->getRawOriginal('balance'));
 
@@ -82,7 +80,6 @@ class LoanController extends Controller
             $totalPagamentos = 0;
         }
 
-        // Novo Saldo Base a ser gravado na BD (sem multas temporais)
         $novoSaldoBase = $novoTotal - $totalPagamentos;
 
         if ($novoSaldoBase < 0) {
@@ -113,3 +110,4 @@ class LoanController extends Controller
         return redirect()->route('clientes.show', $clientId)->with('success', 'Empréstimo apagado com sucesso do histórico!');
     }
 }
+
