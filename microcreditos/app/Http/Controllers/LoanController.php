@@ -24,8 +24,8 @@ class LoanController extends Controller
             'due_date'      => 'required|date|after_or_equal:today',
         ]);
 
-        $capital = $validatedData['principal'];
-        $juros = $validatedData['interest_rate'];
+        $capital = (float) $validatedData['principal'];
+        $juros = (float) $validatedData['interest_rate'];
 
         $valorTotal = $capital + ($capital * ($juros / 100));
 
@@ -68,22 +68,28 @@ class LoanController extends Controller
             abort(403, 'Acesso Negado. Este cliente não lhe pertence.');
         }
 
-        $novoCapital = $request->principal;
-        $taxaJuro = $request->interest_rate ?? $loan->interest_rate ?? 30;
+        $novoCapital = (float) $request->principal;
+        $taxaJuro = (float) ($request->interest_rate ?? $loan->interest_rate ?? 30);
 
         $novoTotal = $novoCapital + ($novoCapital * ($taxaJuro / 100));
 
-        $totalPagamentos = $loan->transactions()->sum('amount')
-            ?? ($loan->total_amount - $loan->getRawOriginal('balance'));
+        $somaTransacoes = (float) $loan->transactions()->sum('amount');
+
+        // Se houver transações registadas usa a soma; caso contrário, calcula a diferença do saldo base
+        if ($somaTransacoes > 0) {
+            $totalPagamentos = $somaTransacoes;
+        } else {
+            $totalPagamentos = (float) $loan->total_amount - (float) $loan->getRawOriginal('balance');
+        }
 
         if ($totalPagamentos < 0) {
-            $totalPagamentos = 0;
+            $totalPagamentos = 0.0;
         }
 
         $novoSaldoBase = $novoTotal - $totalPagamentos;
 
         if ($novoSaldoBase < 0) {
-            $novoSaldoBase = 0;
+            $novoSaldoBase = 0.0;
         }
 
         $loan->principal = $novoCapital;
@@ -110,4 +116,3 @@ class LoanController extends Controller
         return redirect()->route('clientes.show', $clientId)->with('success', 'Empréstimo apagado com sucesso do histórico!');
     }
 }
-

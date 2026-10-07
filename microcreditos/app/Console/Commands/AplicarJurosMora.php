@@ -9,48 +9,11 @@ use Illuminate\Support\Facades\Log;
 
 class AplicarJurosMora extends Command
 {
-    /**
-     * O nome e assinatura do comando (como o vais chamar no terminal).
-     */
-    protected $signature = 'emprestimos:aplicar-juros';
+   protected $signature = 'emprestimos:aplicar-juros';
+    protected $description = 'Comando desativado. O cálculo de multas é feito dinamicamente no Model Loan.';
 
-    /**
-     * A descrição do comando.
-     */
-    protected $description = 'Aplica 1% de juros diários aos empréstimos em atraso';
-
-    /**
-     * Executa o comando.
-     */
     public function handle()
     {
-        $hoje = Carbon::today();
-
-        // 1. Encontrar todos os empréstimos em atraso e não pagos
-        $emprestimosEmAtraso = Loan::where('balance', '>', 0)
-                                   ->where('due_date', '<', $hoje)
-                                   ->get();
-
-        $contador = 0;
-
-        // 2. Aplicar o juro a cada um
-        foreach ($emprestimosEmAtraso as $loan) {
-            // Calcula 1% sobre o saldo atual (balance)
-            $juroDoDia = $loan->balance * 0.01;
-            
-            // Soma o juro ao saldo devedor
-            $loan->balance += $juroDoDia;
-            
-            // Se usares o total_amount para relatórios, deves somar lá também
-            $loan->total_amount += $juroDoDia; 
-            
-            $loan->save();
-            $contador++;
-        }
-
-        // Regista no log do Laravel para saberes que rodou com sucesso
-        Log::info("Juros de mora aplicados com sucesso em {$contador} empréstimos.");
-        
-        $this->info("Concluído! Juros aplicados a {$contador} contratos.");
+        $this->info('O cálculo de multas é gerido dinamicamente pelo modelo Loan.');
     }
 }
