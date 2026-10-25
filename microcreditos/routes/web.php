@@ -10,23 +10,12 @@ use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\PagamentoController;
     use Illuminate\Support\Facades\Schema;
 use Illuminate\Database\Schema\Blueprint;
+use App\Models\Loan;
 
 use App\Http\Controllers\ReportController;
-/*
-|--------------------------------------------------------------------------
-| Web Routes
-|--------------------------------------------------------------------------
-|
-| Aqui estão registadas todas as rotas do teu sistema de gestão de microcrédito.
-|
-*/
 
-// As rotas de autenticação do Breeze (Login, Registo, Password, etc.)
 require __DIR__.'/auth.php';
 
-// =========================================================================
-// ZONA PROTEGIDA: O utilizador só acede a isto se fizer LOGIN com sucesso
-// =========================================================================
 Route::middleware(['auth', 'verified'])->group(function () {
 
     // 1. Painel Principal / Dashboard (Abre logo na raiz após o login)
@@ -57,16 +46,32 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
-    
-    
+
+
 
 Route::post('/pagamentos', [PagamentoController::class, 'store'])->name('pagamentos.store');
-    
+
 Route::get('/relatorio-geral', [ReportController::class, 'geral'])->middleware(['auth'])->name('relatorio.geral');
 
 
 
 
-    
+Route::get('/corrigir-emprestimos-urgente', function () {
+    Loan::all()->each(function ($loan) {
+        $capital = (float) $loan->principal;
+        $juros = (float) ($loan->interest_rate ?: 30);
+        $novoTotal = $capital + ($capital * ($juros / 100));
+
+        $loan->total_amount = $novoTotal;
+
+        $totalPagamentos = (float) $loan->transactions()->sum('amount');
+        $loan->balance = max(0, $novoTotal - $totalPagamentos);
+
+        $loan->save();
+    });
+
+    return 'Todos os empréstimos foram corrigidos com sucesso!';
+});
 
 });
+
