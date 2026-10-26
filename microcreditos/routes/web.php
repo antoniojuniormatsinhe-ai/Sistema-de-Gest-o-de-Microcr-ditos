@@ -12,6 +12,8 @@ use App\Http\Controllers\PagamentoController;
 use Illuminate\Database\Schema\Blueprint;
 use App\Models\Loan;
 
+use App\Http\Controllers\VerificationController;
+
 use App\Http\Controllers\ReportController;
 
 require __DIR__.'/auth.php';
@@ -55,6 +57,8 @@ Route::get('/relatorio-geral', [ReportController::class, 'geral'])->middleware([
 
 
 
+Route::get('/verificar-email', [VerificationController::class, 'notice'])->name('verification.notice');
+Route::post('/verificar-email', [VerificationController::class, 'verify'])->name('verification.verify');
 
 
 
