@@ -1,5 +1,4 @@
 <?php
-
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
@@ -22,12 +21,12 @@ class VerificationController extends Controller
 
         $userId = session('verify_user_id');
         if (!$userId) {
-            return redirect()->route('login')->withErrors(['Sessão expirada. Faça login novamente.']);
+            return redirect()->route('login')->withErrors(['code' => 'Sessão expirada. Faça login novamente.']);
         }
 
         $user = User::findOrFail($userId);
 
-        if ($user->verification_code !== $request->code || Carbon::now()->greaterThan($user->code_expires_at)) {
+        if ((string) $user->verification_code !== (string) $request->code || Carbon::now()->greaterThan($user->code_expires_at)) {
             return back()->withErrors(['code' => 'Código inválido ou expirado.']);
         }
 
