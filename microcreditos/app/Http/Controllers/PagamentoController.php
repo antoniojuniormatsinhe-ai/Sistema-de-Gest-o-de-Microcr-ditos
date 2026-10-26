@@ -31,9 +31,9 @@ class PagamentoController extends Controller
             }
 
             // Lê o saldo base guardado na BD (sem o efeito do Accessor)
-            $saldoBaseOriginal = $loan->getRawOriginal('balance');
+            $saldoBaseOriginal = (float) $loan->getRawOriginal('balance');
 
-            // Abate o valor pago no saldo base
+            // Abate o valor pago no saldo base de forma segura
             $novoSaldoBase = $saldoBaseOriginal - $valorPago;
 
             if ($novoSaldoBase < 0) {
