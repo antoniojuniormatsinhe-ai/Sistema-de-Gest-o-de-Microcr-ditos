@@ -29,28 +29,45 @@ class RegisteredUserController extends Controller
      *
      * @throws ValidationException
      */
-    public function store(Request $request): RedirectResponse
-    {
-        $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
-            'password' => ['required', 'confirmed', Rules\Password::defaults()],
+    public function store(Request $request)
+{
+    $request->validate([
+        'name' => ['required', 'string', 'max:255'],
+        'email' => ['required', 'string', 'lowercase', 'email', 'max:255'],
+        'password' => ['required', 'string', 'min:8'],
+    ]);
+
+    $user = User::where('email', $request->email)->first();
+
+    if ($user && $user->email_verified_at) {
+        throw ValidationException::withMessages([
+            'email' => __('The email has already been taken.'),
         ]);
+    }
 
-        $code = rand(100000, 999999);
+    $code = rand(100000, 999999);
 
+    if ($user) {
+        $user->update([
+            'name' => $request->name,
+            'password' => Hash::make($request->password),
+            'verification_code' => (string) $code,
+            'code_expires_at' => Carbon::now()->addMinutes(10),
+        ]);
+    } else {
         $user = User::create([
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password),
-            'verification_code' => $code,
+            'verification_code' => (string) $code,
             'code_expires_at' => Carbon::now()->addMinutes(10),
         ]);
-
-        Mail::to($user->email)->send(new VerificationCodeMail($code));
-
-        session(['verify_user_id' => $user->id]);
-
-        return redirect()->route('verification.notice');
     }
+
+    session(['verify_user_id' => $user->id]);
+
+    Log::info("Código de Verificação: {$code} para {$user->email}");
+
+    return redirect()->route('verification.notice');
+}
 }
