@@ -56,6 +56,10 @@ Route::get('/relatorio-geral', [ReportController::class, 'geral'])->middleware([
 
 
 
+
+
+});
+
 Route::get('/corrigir-emprestimos-urgente', function () {
     Loan::all()->each(function ($loan) {
         $capital = (float) $loan->principal;
@@ -72,6 +76,3 @@ Route::get('/corrigir-emprestimos-urgente', function () {
 
     return 'Todos os empréstimos foram corrigidos com sucesso!';
 });
-
-});
-
