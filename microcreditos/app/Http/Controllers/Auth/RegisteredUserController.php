@@ -67,7 +67,7 @@ class RegisteredUserController extends Controller
             'Authorization' => 'Bearer ' . env('RESEND_API_KEY'),
             'Content-Type' => 'application/json',
         ])->post('https://api.resend.com/emails', [
-            'from' => 'onboarding@resend.dev',
+            'from' => 'no-reply@meumicrocreditos.page.gd',
             'to' => [$user->email],
             'subject' => 'Código de Verificação de Conta',
             'html' => "<div><h2>Código de Confirmação</h2><p>O seu código de verificação é: <strong>{$code}</strong></p><p>Este código expira em 10 minutos.</p></div>",
