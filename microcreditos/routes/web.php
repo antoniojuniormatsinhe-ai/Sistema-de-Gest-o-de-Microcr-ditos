@@ -5,20 +5,26 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ClientController;
 use App\Http\Controllers\LoanController;
-use App\Http\Controllers\TransactionController;
-use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\PagamentoController;
-    use Illuminate\Support\Facades\Schema;
-use Illuminate\Database\Schema\Blueprint;
+use App\Http\Controllers\ReportController;
+use App\Http\Controllers\VerificationController;
 use App\Models\Loan;
 
-use App\Http\Controllers\ReportController;
-
+// Carrega as rotas de autenticação padrão do Breeze (login, password reset, etc.)
 require __DIR__.'/auth.php';
 
+// ==========================================
+// ROTAS PÚBLICAS DE VERIFICAÇÃO DE EMAIL (OTP)
+// ==========================================
+Route::get('/verificar-email', [VerificationController::class, 'notice'])->name('verification.notice');
+Route::post('/verificar-email', [VerificationController::class, 'verify'])->name('verification.verify');
+
+// ==========================================
+// ROTAS PROTEGIDAS (Apenas para utilizadores autenticados e verificados)
+// ==========================================
 Route::middleware(['auth', 'verified'])->group(function () {
 
-    // 1. Painel Principal / Dashboard (Abre logo na raiz após o login)
+    // 1. Painel Principal / Dashboard
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard.index');
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
@@ -37,25 +43,23 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/emprestimos', [LoanController::class, 'store'])->name('emprestimos.store');
     Route::get('/emprestimos/{id}/editar', [LoanController::class, 'edit'])->name('emprestimos.edit');
     Route::put('/emprestimos/{id}', [LoanController::class, 'update'])->name('emprestimos.update');
-    Route::delete('/emprestimos/{emprestimo}', [App\Http\Controllers\LoanController::class, 'destroy'])->name('emprestimos.destroy');
+    Route::delete('/emprestimos/{emprestimo}', [LoanController::class, 'destroy'])->name('emprestimos.destroy');
 
-    // 4. Registo de Pagamentos
-    Route::post('/pagamentos', [TransactionController::class, 'store'])->name('pagamentos.store');
+    // 4. Registo de Pagamentos (A usar o PagamentoController consolidado)
+    Route::post('/pagamentos', [PagamentoController::class, 'store'])->name('pagamentos.store');
 
-    // 5. Perfil do Utilizador (Definições da conta do gestor)
+    // 5. Relatórios
+    Route::get('/relatorio-geral', [ReportController::class, 'geral'])->name('relatorio.geral');
+
+    // 6. Perfil do Utilizador
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+});
 
-
-
-Route::post('/pagamentos', [PagamentoController::class, 'store'])->name('pagamentos.store');
-
-Route::get('/relatorio-geral', [ReportController::class, 'geral'])->middleware(['auth'])->name('relatorio.geral');
-
-
-
-
+// ==========================================
+// ROTA DE CORREÇÃO DE EMERGÊNCIA (Corrigida)
+// ==========================================
 Route::get('/corrigir-emprestimos-urgente', function () {
     Loan::all()->each(function ($loan) {
         $capital = (float) $loan->principal;
@@ -72,6 +76,3 @@ Route::get('/corrigir-emprestimos-urgente', function () {
 
     return 'Todos os empréstimos foram corrigidos com sucesso!';
 });
-
-});
-

@@ -13,14 +13,14 @@ class Client extends Model
 
     // VERIFICA SE O 'user_id' ESTÁ AQUI NESTA LISTA!
     protected $fillable = [
-        'name', 
-        'bi_number', 
-        'cell_number', 
-        'cell_number2', // <-- Adiciona isto se ainda não tiveres!
-        'residence', 
+        'name',
+        'bi_number',
+        'cell_number',
+        'cell_number2',
+        'residence',
         'guarantee',
-        'bi_document', 
-        'user_id'       // <-- O ID do gestor
+        'bi_document',
+        'user_id'     
     ];
 
     // O Filtro Global Automático

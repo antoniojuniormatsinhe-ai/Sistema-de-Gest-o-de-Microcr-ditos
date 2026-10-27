@@ -17,41 +17,12 @@ class DashboardController extends Controller
         $userId = Auth::id();
         $meusClientesIds = Client::query()->where('user_id', $userId)->pluck('id');
 
-        // ====================================================================
-        // 1. SISTEMA AUTOMÁTICO DE MULTAS (1% ao dia sobre o saldo devedor)
-        // ====================================================================
-        $hoje = Carbon::now()->startOfDay();
-
-        $emprestimosEmAtraso = Loan::query()->whereIn('client_id', $meusClientesIds)
-            ->where('balance', '>', 0)
-            ->whereDate('due_date', '<', $hoje)
-            ->get();
-
-        foreach ($emprestimosEmAtraso as $loan) {
-            $dataInicio = $loan->last_penalty_date
-                ? Carbon::parse($loan->last_penalty_date)->startOfDay()
-                : Carbon::parse($loan->due_date)->startOfDay();
-
-            $diasDeAtraso = $dataInicio->diffInDays($hoje);
-
-            if ($diasDeAtraso > 0) {
-                for ($i = 0; $i < $diasDeAtraso; $i++) {
-                    $multa = $loan->balance * 0.01;
-                    $loan->balance += $multa;
-                    $loan->total_amount += $multa;
-                }
-
-                $loan->last_penalty_date = $hoje;
-                $loan->save();
-            }
-        }
-
-        // 2. Capturar Filtros
+        // 1. Capturar Filtros
         $search = $request->input('search');
         $mes    = $request->input('mes');
         $ano    = $request->input('ano');
 
-        // 3. Query da Tabela de Clientes (Filtrada por Pesquisa, Mês e Ano)
+        // 2. Query da Tabela de Clientes (Filtrada por Pesquisa, Mês e Ano)
         $query = Client::query()->where('user_id', $userId)->with('loans');
 
         // Filtra clientes que contraíram empréstimos no período selecionado
@@ -77,7 +48,7 @@ class DashboardController extends Controller
 
         $clientes = $query->paginate(10)->withQueryString();
 
-        // 4. Query dos Empréstimos Filtrada para os KPIs
+        // 3. Query dos Empréstimos Filtrada para os KPIs
         $meusEmprestimosQuery = Loan::query()->whereIn('client_id', $meusClientesIds);
 
         if (!empty($ano) && $ano !== 'todos') {
@@ -91,14 +62,14 @@ class DashboardController extends Controller
         $emprestimosColecao = $meusEmprestimosQuery->get();
         $totalClientes      = Client::query()->where('user_id', $userId)->count();
 
-        // Métricas financeiras
+        // Métricas financeiras (Utilizando o accessor dinâmico do Model para o saldo a receber)
         $capitalNaRua         = $emprestimosColecao->sum('principal');
         $totalRetornoEsperado = $emprestimosColecao->sum('total_amount');
         $lucroEsperado        = $totalRetornoEsperado - $capitalNaRua;
-        $saldoAReceber        = $emprestimosColecao->where('balance', '>', 0)->sum('balance');
+        $saldoAReceber        = $emprestimosColecao->sum('balance'); // Aqui o Laravel chama automaticamente o getBalanceAttribute() com a multa dinâmica
         $totalGeralAPagar     = $totalRetornoEsperado;
 
-        // 5. Transações e Total Recebido
+        // 4. Transações e Total Recebido
         $transactionsQuery = Transaction::query()->whereHas('loan', function($q) use ($meusClientesIds) {
             $q->whereIn('client_id', $meusClientesIds);
         });
@@ -112,15 +83,25 @@ class DashboardController extends Controller
 
         $totalRecebido = $transactionsQuery->sum('amount');
 
-        // 6. Contratos e Indicadores do Gráfico
+        // 5. Contratos e Indicadores do Gráfico
+        $hoje = Carbon::now()->startOfDay();
+
         $capitalEmAtraso = $emprestimosColecao->filter(function($loan) use ($hoje) {
-            return $loan->balance > 0 && Carbon::parse($loan->due_date)->startOfDay()->lt($hoje);
+            $dueDate = str_contains($loan->due_date, '/')
+                ? Carbon::createFromFormat('d/m/Y', $loan->due_date)->startOfDay()
+                : Carbon::parse($loan->due_date)->startOfDay();
+
+            return $loan->balance > 0 && $dueDate->lt($hoje);
         })->sum('balance');
 
         $emprestimosAtivos = $emprestimosColecao->where('balance', '>', 0)->count();
 
         $contratosEmAtraso = $emprestimosColecao->filter(function($loan) use ($hoje) {
-            return $loan->balance > 0 && Carbon::parse($loan->due_date)->startOfDay()->lt($hoje);
+            $dueDate = str_contains($loan->due_date, '/')
+                ? Carbon::createFromFormat('d/m/Y', $loan->due_date)->startOfDay()
+                : Carbon::parse($loan->due_date)->startOfDay();
+
+            return $loan->balance > 0 && $dueDate->lt($hoje);
         })->count();
 
         $contratosEmDia = $emprestimosColecao->count() - $contratosEmAtraso;

@@ -4,8 +4,7 @@ namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
 use App\Models\Loan; // Confirma se o teu modelo se chama 'Loan' ou 'Emprestimo'
-use Carbon\Carbon;
-use Illuminate\Support\Facades\Log;
+
 
 class AplicarJurosMora extends Command
 {
