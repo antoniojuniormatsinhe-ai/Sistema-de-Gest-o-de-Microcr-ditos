@@ -4,13 +4,11 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
-use App\Mail\VerificationCodeMail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Validation\Rules;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Carbon\Carbon;
@@ -64,6 +62,16 @@ class RegisteredUserController extends Controller
                 'code_expires_at' => Carbon::now()->addMinutes(10),
             ]);
         }
+
+        Http::withHeaders([
+            'Authorization' => 'Bearer ' . env('RESEND_API_KEY'),
+            'Content-Type' => 'application/json',
+        ])->post('https://api.resend.com/emails', [
+            'from' => 'no-reply@meumicrocreditos.page.gd',
+            'to' => [$user->email],
+            'subject' => 'Código de Verificação de Conta',
+            'html' => "<div><h2>Código de Confirmação</h2><p>O seu código de verificação é: <strong>{$code}</strong></p><p>Este código expira em 10 minutos.</p></div>",
+        ]);
 
         session(['verify_user_id' => $user->id]);
 
