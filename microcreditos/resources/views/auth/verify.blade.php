@@ -1,22 +1,90 @@
-<div class="flex flex-col items-center justify-center min-h-screen bg-gray-100">
-    <div class="w-full max-w-md p-8 bg-white rounded-lg shadow-md">
-        <h2 class="text-2xl font-bold text-center text-gray-800 mb-6">Verificação de Conta</h2>
+<div class="verify-container">
+    <div class="verify-card">
+        <h2>Verificação de Conta</h2>
 
-        <form method="POST" action="{{ route('verification.verify') }}" class="space-y-6">
+        <form method="POST" action="{{ route('verification.verify') }}">
             @csrf
-            <div>
-                <label for="code" class="block text-sm font-medium text-gray-700 mb-2">Insira o código enviado para o seu e-mail:</label>
-                <input type="text" name="code" id="code" required maxlength="6"
-                    class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-center tracking-widest text-lg">
+            <div class="form-group">
+                <label for="code">Insira o código enviado para o seu e-mail:</label>
+                <input type="text" name="code" id="code" required maxlength="6" autocomplete="off">
                 @error('code')
-                    <span class="text-sm text-red-600 mt-1 block">{{ $message }}</span>
+                    <span class="error-message">{{ $message }}</span>
                 @enderror
             </div>
 
-            <button type="submit"
-                class="w-full py-2 px-4 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-md transition duration-200">
-                Confirmar Código
-            </button>
+            <button type="submit">Confirmar Código</button>
         </form>
     </div>
 </div>
+
+<style>
+    .verify-container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+        background-color: #f3f4f6;
+        font-family: system-ui, -apple-system, sans-serif;
+    }
+    .verify-card {
+        width: 100%;
+        max-width: 400px;
+        padding: 32px;
+        background-color: #ffffff;
+        border-radius: 8px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+    .verify-card h2 {
+        font-size: 24px;
+        font-weight: bold;
+        text-align: center;
+        color: #1f2937;
+        margin-bottom: 24px;
+        margin-top: 0;
+    }
+    .form-group {
+        margin-bottom: 24px;
+    }
+    .form-group label {
+        display: block;
+        font-size: 14px;
+        font-weight: 500;
+        color: #374151;
+        margin-bottom: 8px;
+    }
+    .form-group input {
+        width: 100%;
+        padding: 10px 16px;
+        border: 1px solid #d1d5db;
+        border-radius: 6px;
+        outline: none;
+        font-size: 18px;
+        text-align: center;
+        letter-spacing: 0.2em;
+        box-sizing: border-box;
+    }
+    .form-group input:focus {
+        border-color: #2563eb;
+        box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
+    }
+    .error-message {
+        font-size: 14px;
+        color: #dc2626;
+        margin-top: 4px;
+        display: block;
+    }
+    button[type="submit"] {
+        width: 100%;
+        padding: 10px 16px;
+        background-color: #2563eb;
+        color: #ffffff;
+        font-weight: 600;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+    }
+    button[type="submit"]:hover {
+        background-color: #1d4ed8;
+    }
+</style>
