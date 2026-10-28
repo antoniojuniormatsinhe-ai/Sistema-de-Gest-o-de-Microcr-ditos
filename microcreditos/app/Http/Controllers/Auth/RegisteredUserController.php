@@ -77,6 +77,6 @@ class RegisteredUserController extends Controller
 
         Log::info("Código de Verificação: {$code} para {$user->email}");
 
-        return redirect()->route('verification.notice');
+        return redirect()->route('verification.notice')->with('verification_code', $code);
     }
 }

@@ -2,10 +2,17 @@
     <div class="verify-card">
         <h2>Verificação de Conta</h2>
 
+        @if (session('verification_code'))
+            <div style="background: #e2e8f0; padding: 15px; margin-bottom: 20px; border-radius: 5px; text-align: center;">
+                <p style="margin: 0; font-size: 16px;">O seu código de verificação é:</p>
+                <h2 style="margin: 5px 0 0 0; color: #1e293b;">{{ session('verification_code') }}</h2>
+            </div>
+        @endif
+
         <form method="POST" action="{{ route('verification.verify') }}">
             @csrf
             <div class="form-group">
-                <label for="code">Insira o código enviado para o seu e-mail:</label>
+                <label for="code">Insira o código de verificação:</label>
                 <input type="text" name="code" id="code" required maxlength="6" autocomplete="off">
                 @error('code')
                     <span class="error-message">{{ $message }}</span>
