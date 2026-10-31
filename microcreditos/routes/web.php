@@ -94,7 +94,7 @@ Route::get('/auth/google', function () {
 
 Route::get('/auth/google/callback', function () {
     // @pest-ignore-next-line
-    $googleUser = Socialite::driver('google')->user();
+    $googleUser = Socialite::driver('google')->stateless()->user();
 
     $user = User::updateOrCreate([
         'email' => $googleUser->getEmail(),
