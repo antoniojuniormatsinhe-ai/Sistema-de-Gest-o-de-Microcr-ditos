@@ -107,3 +107,11 @@ Route::get('/auth/google/callback', function () {
 
     return redirect()->intended('/dashboard');
 });
+
+use Illuminate\Support\Facades\Artisan;
+
+Route::get('/limpar-cache', function () {
+    Artisan::call('config:clear');
+    Artisan::call('cache:clear');
+    return 'Cache limpa com sucesso!';
+});
