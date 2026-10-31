@@ -9,6 +9,10 @@ use App\Http\Controllers\PagamentoController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\VerificationController;
 use App\Models\Loan;
+use Laravel\Socialite\Facades\Socialite;
+use App\Models\User;
+use Illuminate\Support\Facades\Auth;
+
 
 // Carrega as rotas de autenticação padrão do Breeze (login, password reset, etc.)
 require __DIR__.'/auth.php';
@@ -82,4 +86,24 @@ Route::middleware('auth')->group(function () {
     Route::post('/email/verification-notification', function (Request $request) {
         return back();
     })->name('verification.send');
+});
+
+Route::get('/auth/google', function () {
+    return Socialite::driver('google')->redirect();
+})->name('google.login');
+
+Route::get('/auth/google/callback', function () {
+    $googleUser = Socialite::driver('google')->stateless()->user();
+
+    $user = User::updateOrCreate([
+        'email' => $googleUser->getEmail(),
+    ], [
+        'name' => $googleUser->getName(),
+        'google_id' => $googleUser->getId(),
+        'email_verified_at' => now(), // Marca a conta automaticamente como verificada
+    ]);
+
+    Auth::login($user);
+
+    return redirect()->intended('/dashboard');
 });
