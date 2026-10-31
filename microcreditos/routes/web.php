@@ -93,14 +93,15 @@ Route::get('/auth/google', function () {
 })->name('google.login');
 
 Route::get('/auth/google/callback', function () {
-    $googleUser = Socialite::driver('google')->stateless()->user();
+    // @pest-ignore-next-line
+    $googleUser = Socialite::driver('google')->user();
 
     $user = User::updateOrCreate([
         'email' => $googleUser->getEmail(),
     ], [
         'name' => $googleUser->getName(),
         'google_id' => $googleUser->getId(),
-        'email_verified_at' => now(), // Marca a conta automaticamente como verificada
+        'email_verified_at' => now(),
     ]);
 
     Auth::login($user);
