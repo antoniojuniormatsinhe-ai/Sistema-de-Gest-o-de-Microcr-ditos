@@ -91,7 +91,6 @@ Route::middleware('auth')->group(function () {
 Route::get('/auth/google', function () {
     return Socialite::driver('google')->redirect();
 })->name('google.login');
-
 Route::get('/auth/google/callback', function () {
     // @pest-ignore-next-line
     $googleUser = Socialite::driver('google')->stateless()->user();
@@ -101,6 +100,7 @@ Route::get('/auth/google/callback', function () {
     ], [
         'name' => $googleUser->getName(),
         'google_id' => $googleUser->getId(),
+        'password' => bcrypt(str()->random(24)),
         'email_verified_at' => now(),
     ]);
 
