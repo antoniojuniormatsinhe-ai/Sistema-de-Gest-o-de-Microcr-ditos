@@ -76,3 +76,10 @@ Route::get('/corrigir-emprestimos-urgente', function () {
 
     return 'Todos os empréstimos foram corrigidos com sucesso!';
 });
+use Illuminate\Http\Request;
+
+Route::middleware('auth')->group(function () {
+    Route::post('/email/verification-notification', function (Request $request) {
+        return back();
+    })->name('verification.send');
+});
