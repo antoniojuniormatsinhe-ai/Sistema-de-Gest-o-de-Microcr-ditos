@@ -2,6 +2,7 @@
 
 use App\Models\Client;
 use App\Models\Loan;
+use App\Models\Transaction;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
@@ -113,6 +114,64 @@ it('shows payment history only for the authenticated manager', function () {
         ->get(route('pagamentos.history'))
         ->assertOk()
         ->assertDontSee('Cliente Histórico');
+});
+
+it('filters the server-paginated dashboard by client name', function () {
+    $user = User::factory()->create();
+
+    foreach ([
+        ['name' => 'Alzira Matola', 'bi' => 'BI-SEARCH-1', 'phone' => '844000001'],
+        ['name' => 'Mario Maputo', 'bi' => 'BI-SEARCH-2', 'phone' => '844000002'],
+    ] as $data) {
+        Client::create([
+            'name' => $data['name'],
+            'bi_number' => $data['bi'],
+            'cell_number' => $data['phone'],
+            'residence' => 'Maputo',
+            'user_id' => $user->id,
+        ]);
+    }
+
+    $this->actingAs($user)
+        ->get(route('dashboard', ['search' => 'Alzira']))
+        ->assertOk()
+        ->assertSee('Alzira Matola')
+        ->assertDontSee('Mario Maputo')
+        ->assertSee('Pesquisar nome, BI ou telefone');
+});
+
+it('downloads a payment receipt only for the owning manager', function () {
+    $owner = User::factory()->create();
+    $other = User::factory()->create();
+    $client = Client::create([
+        'name' => 'Cliente do Recibo',
+        'bi_number' => 'BI-RECEIPT',
+        'cell_number' => '845000001',
+        'residence' => 'Maputo',
+        'user_id' => $owner->id,
+    ]);
+    $loan = Loan::create([
+        'client_id' => $client->id,
+        'principal' => 500,
+        'interest_rate' => 20,
+        'total_amount' => 600,
+        'balance' => 500,
+        'due_date' => now()->addMonth()->toDateString(),
+        'status' => 'active',
+    ]);
+    $transaction = Transaction::create([
+        'loan_id' => $loan->id,
+        'amount' => 100,
+    ]);
+
+    $this->actingAs($owner)
+        ->get(route('pagamentos.receipt', $transaction->id))
+        ->assertOk()
+        ->assertHeader('content-type', 'application/pdf');
+
+    $this->actingAs($other)
+        ->get(route('pagamentos.receipt', $transaction->id))
+        ->assertNotFound();
 });
 
 it('records whatsapp delivery attempts when credentials are absent', function () {

@@ -86,4 +86,20 @@ class ReportController extends Controller
 
         return view('reports.history', ['transactions' => $transactions]);
     }
+
+    public function receipt(int $transactionId)
+    {
+        $transaction = Transaction::query()
+            ->whereKey($transactionId)
+            ->whereHas('loan.client', function ($query) {
+                $query->where('user_id', Auth::id());
+            })
+            ->with(['loan.client'])
+            ->firstOrFail();
+
+        return Pdf::loadView('reports.receipt', [
+            'transaction' => $transaction,
+            'emitidoEm' => now(),
+        ])->download('recibo-pagamento-' . $transaction->id . '.pdf');
+    }
 }

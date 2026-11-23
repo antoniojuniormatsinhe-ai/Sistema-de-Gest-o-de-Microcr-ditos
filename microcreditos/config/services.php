@@ -45,5 +45,8 @@ return [
         'token' => env('WHATSAPP_ACCESS_TOKEN'),
         'phone_number_id' => env('WHATSAPP_PHONE_NUMBER_ID'),
         'api_version' => env('WHATSAPP_API_VERSION', 'v22.0'),
+        'reminder_template' => env('WHATSAPP_REMINDER_TEMPLATE'),
+        'reminder_language' => env('WHATSAPP_REMINDER_LANGUAGE', 'pt_BR'),
+        'reminder_days_before' => (int) env('WHATSAPP_REMINDER_DAYS_BEFORE', 3),
     ],
 ];

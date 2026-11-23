@@ -7,6 +7,25 @@
 <a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
 </p>
 
+## Lembretes automáticos por WhatsApp
+
+Os lembretes são enviados apenas para clientes com consentimento marcado no cadastro. Por padrão, o sistema envia um aviso três dias antes do vencimento, outro no primeiro dia de atraso e, se a dívida continuar aberta, semanalmente. Os envios são registados e não são repetidos para o mesmo empréstimo e período.
+
+Configure no ambiente de produção:
+
+```env
+WHATSAPP_ACCESS_TOKEN=
+WHATSAPP_PHONE_NUMBER_ID=
+WHATSAPP_API_VERSION=v22.0
+WHATSAPP_REMINDER_TEMPLATE=
+WHATSAPP_REMINDER_LANGUAGE=pt_BR
+WHATSAPP_REMINDER_DAYS_BEFORE=3
+```
+
+`WHATSAPP_REMINDER_TEMPLATE` deve ser o nome de um modelo aprovado pela Meta com quatro parâmetros de texto no corpo, nesta ordem: nome do cliente, situação do vencimento, data de vencimento e saldo. O comando não envia mensagens se as credenciais ou o modelo não estiverem configurados.
+
+Depois de aplicar as migrações, configure o cron do servidor para executar `php artisan schedule:run` a cada minuto. O agendamento envia os lembretes diariamente às 08:00, hora de Maputo. É possível testar manualmente com `php artisan whatsapp:send-loan-reminders`.
+
 ## About Laravel
 
 Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:

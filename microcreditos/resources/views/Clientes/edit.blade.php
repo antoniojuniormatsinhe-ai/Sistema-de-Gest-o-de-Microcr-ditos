@@ -113,6 +113,16 @@
                     class="w-full border border-slate-300 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all bg-slate-50 focus:bg-white resize-none shadow-sm">{{ old('guarantee', $cliente->guarantee) }}</textarea>
             </div>
 
+            <label class="flex items-start gap-3 rounded-lg border border-slate-200 bg-slate-50 p-4">
+                <input type="checkbox" name="whatsapp_reminder_consent" value="1"
+                    @checked(old('whatsapp_reminder_consent', $cliente->whatsapp_reminder_consent))
+                    class="mt-1 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
+                <span>
+                    <span class="block text-sm font-semibold text-slate-700">O cliente autorizou lembretes por WhatsApp</span>
+                    <span class="block text-xs text-slate-500 mt-1">Desmarque para suspender futuros lembretes automáticos.</span>
+                </span>
+            </label>
+
             <!-- Botões -->
             <div class="flex justify-end gap-3 pt-6 mt-2 border-t border-slate-100">
                 <a href="{{ route('dashboard.index') }}" class="px-5 py-2.5 bg-white border border-slate-300 rounded-lg text-slate-700 hover:bg-slate-50 font-semibold transition-colors shadow-sm">

@@ -13,12 +13,16 @@ class DashboardController extends Controller
 {
     public function index(Request $request)
     {
+        $request->validate([
+            'search' => ['nullable', 'string', 'max:100'],
+        ]);
+
         // 0. Utilizador autenticado
         $userId = Auth::id();
         $meusClientesIds = Client::query()->where('user_id', $userId)->pluck('id');
 
         // 1. Capturar Filtros
-        $search = $request->input('search');
+        $search = trim((string) $request->input('search', ''));
         $mes    = $request->input('mes');
         $ano    = $request->input('ano');
 
@@ -38,7 +42,7 @@ class DashboardController extends Controller
         }
 
         // Aplica o filtro de busca por Nome, BI ou Telemóvel
-        if ($search) {
+        if ($search !== '') {
             $query->where(function($q) use ($search) {
                 $q->where('name', 'like', "%{$search}%")
                   ->orWhere('bi_number', 'like', "%{$search}%")

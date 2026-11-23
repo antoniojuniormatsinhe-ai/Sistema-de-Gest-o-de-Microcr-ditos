@@ -72,6 +72,12 @@
                         class="font-semibold text-gray-900">{{ $cliente->cell_number }}</span></div>
                 <div><span class="text-gray-500 block">Segundo Telemóvel</span><span
                         class="font-semibold text-gray-900">{{ $cliente->cell_number2 ?: 'Não registado' }}</span></div>
+                <div>
+                        <span class="text-gray-500 block">Lembretes por WhatsApp</span>
+                        <span class="font-semibold {{ $cliente->whatsapp_reminder_consent ? 'text-emerald-700' : 'text-slate-500' }}">
+                            {{ $cliente->whatsapp_reminder_consent ? 'Autorizados' : 'Não autorizados' }}
+                        </span>
+                </div>
                 <div class="md:col-span-2"><span class="text-gray-500 block">Residência</span><span
                         class="font-semibold text-gray-900">{{ $cliente->residence }}</span></div>
                 <div class="md:col-span-2">
@@ -195,7 +201,8 @@
 
                                             @if ($loan->balance > 0)
                                                 <form action="{{ route('pagamentos.store') }}" method="POST"
-                                                    class="flex items-center gap-2">
+                                                    class="flex items-center gap-2"
+                                                    onsubmit="return confirm('Confirmar o registo do pagamento de ' + this.elements.amount_paid.value + ' MT?')">
                                                     @csrf
                                                     <input type="hidden" name="loan_id" value="{{ $loan->id }}">
 
@@ -252,6 +259,7 @@
                                 <th class="px-4 py-2 text-left font-medium text-gray-500">Data e Hora</th>
                                 <th class="px-4 py-2 text-left font-medium text-gray-500">Empréstimo Ref.</th>
                                 <th class="px-4 py-2 text-right font-medium text-gray-500">Valor Entregue</th>
+                                <th class="px-4 py-2 text-right font-medium text-gray-500">Recibo</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-gray-100">
@@ -262,6 +270,12 @@
                                     <td class="px-4 py-3 text-gray-500">#{{ $tx->loan_id }}</td>
                                     <td class="px-4 py-3 text-right font-bold text-emerald-600">+
                                         {{ number_format($tx->amount, 2, ',', ' ') }} MT</td>
+                                    <td class="px-4 py-3 text-right">
+                                        <a href="{{ route('pagamentos.receipt', $tx->id) }}"
+                                            class="inline-flex rounded-lg bg-slate-100 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-200">
+                                            Recibo PDF
+                                        </a>
+                                    </td>
                                 </tr>
                             @endforeach
                         </tbody>
