@@ -23,6 +23,7 @@
                         <th class="px-5 py-3 text-left">Cliente</th>
                         <th class="px-5 py-3 text-left">Empréstimo</th>
                         <th class="px-5 py-3 text-right">Valor</th>
+                        <th class="px-5 py-3 text-right">Recibo</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
@@ -34,10 +35,16 @@
                             <td class="px-5 py-4 text-right font-bold text-emerald-600">
                                 {{ number_format($transaction->amount, 2, ',', ' ') }} MT
                             </td>
+                            <td class="px-5 py-4 text-right">
+                                <a href="{{ route('pagamentos.receipt', $transaction->id) }}"
+                                    class="inline-flex rounded-lg bg-slate-100 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-200">
+                                    Baixar PDF
+                                </a>
+                            </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="4" class="px-5 py-10 text-center text-slate-500">
+                            <td colspan="5" class="px-5 py-10 text-center text-slate-500">
                                 Nenhum pagamento registado.
                             </td>
                         </tr>

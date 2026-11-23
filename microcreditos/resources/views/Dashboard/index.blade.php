@@ -70,6 +70,7 @@
             </div>
 
             <form method="GET" action="{{ route('dashboard') }}" class="flex flex-wrap items-center gap-3">
+                <input type="hidden" name="search" value="{{ request('search') }}">
                 <div class="flex items-center space-x-2 bg-slate-50 p-1.5 rounded-xl border border-slate-200">
                     <label for="mesSelect" class="text-xs font-bold text-slate-500 uppercase px-2">Mês:</label>
                     <select id="mesSelect" name="mes"
@@ -248,13 +249,65 @@
                     </h3>
                     <p class="text-xs text-slate-400">Lista completa de clientes</p>
                 </div>
-                <div class="w-full sm:w-64">
-                    <input type="text" id="searchInput" placeholder="🔍 Pesquisar cliente..."
-                        class="w-full px-3 py-1.5 text-xs text-slate-900 bg-slate-100 rounded-lg border-0 focus:ring-2 focus:ring-emerald-500 outline-none">
-                </div>
+                <form method="GET" action="{{ route('dashboard') }}" class="flex w-full sm:max-w-md gap-2">
+                    @if (request()->filled('mes'))
+                        <input type="hidden" name="mes" value="{{ request('mes') }}">
+                    @endif
+                    @if (request()->filled('ano'))
+                        <input type="hidden" name="ano" value="{{ request('ano') }}">
+                    @endif
+                    <label class="sr-only" for="searchInput">Pesquisar por nome, BI ou telefone</label>
+                    <input type="search" id="searchInput" name="search" value="{{ request('search') }}"
+                        maxlength="100" placeholder="Pesquisar nome, BI ou telefone"
+                        class="min-w-0 flex-1 px-3 py-2 text-sm text-slate-900 bg-white rounded-lg border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none">
+                    <button type="submit"
+                        class="shrink-0 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700">
+                        Pesquisar
+                    </button>
+                    @if (request()->filled('search'))
+                        <a href="{{ route('dashboard', request()->except(['search', 'page'])) }}"
+                            class="shrink-0 rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100">
+                            Limpar
+                        </a>
+                    @endif
+                </form>
             </div>
 
-            <div class="overflow-x-auto">
+            <div class="divide-y divide-slate-200 md:hidden">
+                @forelse ($clientes as $cliente)
+                    @php
+                        $saldoTotal = $cliente->loans->sum('balance');
+                        $temAtraso = $cliente->loans->contains(fn ($loan) =>
+                            $loan->balance > 0 && \Carbon\Carbon::parse($loan->due_date)->startOfDay()->lt(\Carbon\Carbon::today()));
+                    @endphp
+                    <article class="p-4">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="min-w-0">
+                                <h4 class="truncate font-bold text-slate-900">{{ $cliente->name }}</h4>
+                                <p class="text-sm text-slate-500">{{ $cliente->cell_number }}</p>
+                            </div>
+                            <span class="shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold {{ $temAtraso ? 'bg-rose-100 text-rose-700' : ($saldoTotal > 0 ? 'bg-sky-100 text-sky-700' : 'bg-emerald-100 text-emerald-700') }}">
+                                {{ $temAtraso ? 'Atrasado' : ($saldoTotal > 0 ? 'Ativo' : 'Liquidado') }}
+                            </span>
+                        </div>
+                        <div class="mt-3 flex items-center justify-between gap-3">
+                            <span class="text-sm text-slate-500">Saldo:
+                                <strong class="text-slate-900">{{ number_format($saldoTotal, 2, ',', ' ') }} MT</strong>
+                            </span>
+                            <a href="{{ route('clientes.show', $cliente->id) }}"
+                                class="rounded-lg bg-emerald-600 px-3 py-2 text-sm font-semibold text-white hover:bg-emerald-700">
+                                Ver cliente
+                            </a>
+                        </div>
+                    </article>
+                @empty
+                    <p class="p-8 text-center text-sm text-slate-500">
+                        {{ request()->filled('search') ? 'Nenhum cliente corresponde à pesquisa.' : 'Nenhum cliente registado.' }}
+                    </p>
+                @endforelse
+            </div>
+
+            <div class="hidden overflow-x-auto md:block">
                 <table class="min-w-full divide-y divide-slate-200">
                     <thead class="bg-slate-50">
                         <tr>
@@ -409,8 +462,15 @@
             </div>
 
             @if ($clientes->hasPages())
-                <div class="px-6 py-4 bg-slate-50 border-t border-slate-200">
-                    {{ $clientes->links() }}
+                <div class="flex flex-col gap-3 border-t border-slate-200 bg-slate-50 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+                    <p class="text-xs text-slate-600">
+                        Mostrando {{ $clientes->firstItem() }}–{{ $clientes->lastItem() }} de {{ $clientes->total() }} clientes
+                    </p>
+                    <div>{{ $clientes->links() }}</div>
+                </div>
+            @elseif ($clientes->total() > 0)
+                <div class="border-t border-slate-200 bg-slate-50 px-6 py-3 text-xs text-slate-600">
+                    {{ $clientes->total() }} {{ $clientes->total() === 1 ? 'cliente' : 'clientes' }}
                 </div>
             @endif
         </div>
@@ -481,41 +541,6 @@
                 }
             });
 
-            // Live Search Local na Tabela
-            const searchInput = document.querySelector('input[name="search"]');
-            if (searchInput) {
-                searchInput.addEventListener('input', function(e) {
-                    const termo = e.target.value.toLowerCase();
-                    const linhas = document.querySelectorAll('tbody tr');
-
-                    linhas.forEach(linha => {
-                        if (linha.querySelector('td[colspan]')) return;
-                        const textoLinha = linha.innerText.toLowerCase();
-                        linha.style.display = textoLinha.includes(termo) ? '' : 'none';
-                    });
-                });
-            }
         });
-
-
-        document.getElementById('searchInput').addEventListener('input', function () {
-        const termo = this.value.toLowerCase().trim();
-        const linhas = document.querySelectorAll('tbody tr');
-
-        linhas.forEach(linha => {
-            // Ignora a linha de "Sem clientes" se ela existir
-            if (linha.children.length === 1 && linha.textContent.includes('Sem clientes')) {
-                return;
-            }
-
-            const textoLinha = linha.textContent.toLowerCase();
-
-            if (textoLinha.includes(termo)) {
-                linha.style.display = '';
-            } else {
-                linha.style.display = 'none';
-            }
-        });
-    });
     </script>
 @endpush

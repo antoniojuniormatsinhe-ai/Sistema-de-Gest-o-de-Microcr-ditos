@@ -57,6 +57,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/relatorio-geral/pdf', [ReportController::class, 'pdf'])->name('relatorio.pdf');
     Route::get('/relatorio-geral/csv', [ReportController::class, 'csv'])->name('relatorio.csv');
     Route::get('/historico-pagamentos', [ReportController::class, 'history'])->name('pagamentos.history');
+    Route::get('/pagamentos/{transaction}/recibo', [ReportController::class, 'receipt'])->name('pagamentos.receipt');
     Route::post('/whatsapp/enviar', [WhatsAppController::class, 'send'])->name('whatsapp.send');
 
     // 6. Perfil do Utilizador

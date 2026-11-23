@@ -14,3 +14,8 @@ Schedule::command('emprestimos:aplicar-juros')->daily();
 
 
 Schedule::command('loans:update-penalties')->dailyAt('00:00');
+
+Schedule::command('whatsapp:send-loan-reminders')
+    ->dailyAt('08:00')
+    ->timezone('Africa/Maputo')
+    ->withoutOverlapping();

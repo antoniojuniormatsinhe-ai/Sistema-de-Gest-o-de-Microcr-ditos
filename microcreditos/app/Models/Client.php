@@ -20,8 +20,18 @@ class Client extends Model
         'residence',
         'guarantee',
         'bi_document',
-        'user_id'     
+        'user_id',
+        'whatsapp_reminder_consent',
+        'whatsapp_reminder_consent_at',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'whatsapp_reminder_consent' => 'boolean',
+            'whatsapp_reminder_consent_at' => 'datetime',
+        ];
+    }
 
     // O Filtro Global Automático
     protected static function booted()

@@ -37,7 +37,8 @@ class ClientController extends Controller
             'cell_number2' => 'nullable|string',
             'residence'    => 'required|string',
             'guarantee'    => 'nullable|string',
-            'bi_document'  => 'nullable|file|mimes:jpeg,png,jpg,pdf|max:2048'
+            'bi_document'  => 'nullable|file|mimes:jpeg,png,jpg,pdf|max:2048',
+            'whatsapp_reminder_consent' => 'nullable|boolean',
         ], [
             // Mensagens personalizadas para o utilizador
             'bi_number.unique'    => 'Este número de BI já está registado no sistema.',
@@ -66,6 +67,8 @@ class ClientController extends Controller
 
         // 3. Injeta o ID do utilizador logado
         $validatedData['user_id'] = Auth::id(); 
+        $validatedData['whatsapp_reminder_consent'] = $request->boolean('whatsapp_reminder_consent');
+        $validatedData['whatsapp_reminder_consent_at'] = $validatedData['whatsapp_reminder_consent'] ? now() : null;
 
         // 4. Cria o cliente
         Client::create($validatedData);
@@ -106,10 +109,16 @@ class ClientController extends Controller
             'cell_number2' => 'nullable|string',
             'residence' => 'required|string',
             'guarantee' => 'nullable|string',
-            'bi_document' => 'nullable|file|mimes:jpeg,png,jpg,pdf|max:2048'
+            'bi_document' => 'nullable|file|mimes:jpeg,png,jpg,pdf|max:2048',
+            'whatsapp_reminder_consent' => 'nullable|boolean',
         ]);
 
         $cliente = \App\Models\Client::findOrFail($id);
+        $consentimentoAtivo = $request->boolean('whatsapp_reminder_consent');
+        $validatedData['whatsapp_reminder_consent'] = $consentimentoAtivo;
+        $validatedData['whatsapp_reminder_consent_at'] = $consentimentoAtivo
+            ? ($cliente->whatsapp_reminder_consent_at ?? now())
+            : null;
 
         // 2. Se enviou um novo documento, substitui o antigo
         if ($request->hasFile('bi_document')) {

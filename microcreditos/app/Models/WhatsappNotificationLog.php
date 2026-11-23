@@ -13,6 +13,8 @@ class WhatsappNotificationLog extends Model
         'phone',
         'message',
         'status',
+        'notification_type',
+        'reminder_key',
         'provider_response',
     ];
 
