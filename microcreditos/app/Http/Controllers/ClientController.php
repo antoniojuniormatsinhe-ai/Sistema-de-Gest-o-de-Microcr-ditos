@@ -33,7 +33,7 @@ class ClientController extends Controller
         $validatedData = $request->validate([
             'name'         => 'required|string|max:255',
             'bi_number'    => 'required|string|unique:clients,bi_number',
-            'cell_number'  => 'required|string|unique:clients,cell_number', // Regra Unique adicionada
+            'cell_number'  => 'required|string',
             'cell_number2' => 'nullable|string',
             'residence'    => 'required|string',
             'guarantee'    => 'nullable|string',

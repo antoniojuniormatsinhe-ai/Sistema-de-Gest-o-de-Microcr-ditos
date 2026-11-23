@@ -39,6 +39,27 @@
             </a>
         </div>
 
+        @if ($errors->has('whatsapp'))
+            <div class="mb-6 bg-amber-50 border border-amber-200 text-amber-800 px-4 py-3 rounded-lg text-sm">
+                {{ $errors->first('whatsapp') }}
+            </div>
+        @endif
+
+        <form action="{{ route('whatsapp.send') }}" method="POST"
+            class="mb-6 bg-white border border-gray-200 rounded-lg shadow-sm p-5">
+            @csrf
+            <input type="hidden" name="client_id" value="{{ $cliente->id }}">
+            <div class="flex flex-col lg:flex-row gap-3">
+                <textarea name="message" rows="2" required maxlength="1500"
+                    class="flex-1 border-gray-300 rounded-lg text-sm focus:ring-emerald-500 focus:border-emerald-500"
+                    placeholder="Mensagem de cobrança para o cliente">{{ "Olá {$cliente->name}, o seu saldo pendente é de " . number_format($saldoTotal, 2, ',', ' ') . " MT." }}</textarea>
+                <button type="submit"
+                    class="self-start lg:self-auto bg-emerald-700 hover:bg-emerald-800 text-white px-5 py-2.5 rounded-lg text-sm font-semibold">
+                    Enviar pela API
+                </button>
+            </div>
+        </form>
+
         <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mb-8">
             <h2 class="text-xl font-bold text-gray-800 mb-4 border-b pb-2">👤 Dados do Cliente</h2>
 

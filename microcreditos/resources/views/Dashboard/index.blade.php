@@ -13,6 +13,18 @@
                     {{ date('d/m/Y') }}</p>
             </div>
             <div class="flex items-center gap-3">
+                <a href="{{ route('relatorio.pdf') }}"
+                    class="inline-flex items-center gap-2 bg-rose-600 hover:bg-rose-700 text-white font-semibold py-2.5 px-4 rounded-xl shadow-sm transition-all text-sm">
+                    PDF
+                </a>
+                <a href="{{ route('relatorio.csv') }}"
+                    class="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 px-4 rounded-xl shadow-sm transition-all text-sm">
+                    Excel (.csv)
+                </a>
+                <a href="{{ route('pagamentos.history') }}"
+                    class="inline-flex items-center gap-2 bg-white border border-slate-200 text-slate-700 font-semibold py-2.5 px-4 rounded-xl shadow-sm hover:bg-slate-50 transition-all text-sm">
+                    Histórico
+                </a>
                 <a href="{{ route('relatorio.geral') }}" target="_blank"
                     class="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 px-4 rounded-xl shadow-sm hover:shadow transition-all text-sm">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

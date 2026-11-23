@@ -18,11 +18,19 @@ class LoanController extends Controller
     public function store(Request $request)
     {
         $validatedData = $request->validate([
-            'client_id'     => 'required|exists:clients,id',
+            'client_id'     => ['required', 'integer', 'exists:clients,id'],
             'principal'     => 'required|numeric|min:1',
             'interest_rate' => 'required|numeric|min:0',
             'due_date'      => 'required|date|after_or_equal:today',
         ]);
+
+        $cliente = Client::whereKey($validatedData['client_id'])
+            ->where('user_id', Auth::id())
+            ->first();
+
+        if (!$cliente) {
+            abort(403, 'Acesso Negado.');
+        }
 
         $capital = (float) $validatedData['principal'];
         $juros = (float) $validatedData['interest_rate'];
