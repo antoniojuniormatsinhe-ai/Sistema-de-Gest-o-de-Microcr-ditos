@@ -3,9 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Models\Loan;
+use App\Models\Client;
 use App\Models\Transaction;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
 
 class PagamentoController extends Controller
 {
@@ -21,6 +23,13 @@ class PagamentoController extends Controller
         DB::transaction(function () use ($request, &$valorPago) {
 
             $loan = Loan::findOrFail($request->loan_id);
+            $client = Client::withoutGlobalScopes()
+                ->whereKey($loan->client_id)
+                ->first();
+
+            if (!$client || $client->user_id !== Auth::id()) {
+                abort(403, 'Acesso Negado.');
+            }
 
             // Obtém o saldo dinâmico (com juros de mora se estiver em atraso)
             $saldoTotalComMora = $loan->balance;

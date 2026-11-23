@@ -8,6 +8,7 @@ use App\Http\Controllers\LoanController;
 use App\Http\Controllers\PagamentoController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\VerificationController;
+use App\Http\Controllers\WhatsAppController;
 use App\Models\Loan;
 use Laravel\Socialite\Facades\Socialite;
 use App\Models\User;
@@ -40,7 +41,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::put('/clientes/{id}', [ClientController::class, 'update'])->name('clientes.update');
     Route::delete('/clientes/{id}', [ClientController::class, 'destroy'])->name('clientes.destroy');
     Route::get('/clientes/{id}/imprimir', [ClientController::class, 'print'])->name('clientes.print');
-    Route::put('/clientes/{id}/redefinir-senha', [ClientController::class, 'redefinirSenha'])->name('clientes.redefinirSenha');
 
     // 3. Gestão de Empréstimos
     Route::get('/emprestimos/criar', [LoanController::class, 'create'])->name('emprestimos.create');
@@ -54,31 +54,15 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     // 5. Relatórios
     Route::get('/relatorio-geral', [ReportController::class, 'geral'])->name('relatorio.geral');
+    Route::get('/relatorio-geral/pdf', [ReportController::class, 'pdf'])->name('relatorio.pdf');
+    Route::get('/relatorio-geral/csv', [ReportController::class, 'csv'])->name('relatorio.csv');
+    Route::get('/historico-pagamentos', [ReportController::class, 'history'])->name('pagamentos.history');
+    Route::post('/whatsapp/enviar', [WhatsAppController::class, 'send'])->name('whatsapp.send');
 
     // 6. Perfil do Utilizador
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
-});
-
-// ==========================================
-// ROTA DE CORREÇÃO DE EMERGÊNCIA (Corrigida)
-// ==========================================
-Route::get('/corrigir-emprestimos-urgente', function () {
-    Loan::all()->each(function ($loan) {
-        $capital = (float) $loan->principal;
-        $juros = (float) ($loan->interest_rate ?: 30);
-        $novoTotal = $capital + ($capital * ($juros / 100));
-
-        $loan->total_amount = $novoTotal;
-
-        $totalPagamentos = (float) $loan->transactions()->sum('amount');
-        $loan->balance = max(0, $novoTotal - $totalPagamentos);
-
-        $loan->save();
-    });
-
-    return 'Todos os empréstimos foram corrigidos com sucesso!';
 });
 use Illuminate\Http\Request;
 
@@ -107,12 +91,4 @@ Route::get('/auth/google/callback', function () {
     Auth::login($user);
 
     return redirect()->intended('/dashboard');
-});
-
-use Illuminate\Support\Facades\Artisan;
-
-Route::get('/limpar-cache', function () {
-    Artisan::call('config:clear');
-    Artisan::call('cache:clear');
-    return 'Cache limpa com sucesso!';
 });
