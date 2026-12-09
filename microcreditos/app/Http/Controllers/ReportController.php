@@ -2,12 +2,12 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Models\Client;
-use Illuminate\Support\Facades\Auth; // <-- Adiciona esta linha
+use App\Models\Loan;
 use App\Models\Transaction;
 use Barryvdh\DomPDF\Facade\Pdf;
-use Symfony\Component\HttpFoundation\StreamedResponse; // <-- Adiciona esta linha
+use Illuminate\Support\Facades\Auth;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ReportController extends Controller
 {
@@ -17,7 +17,7 @@ class ReportController extends Controller
 
         // Puxa apenas os clientes do gestor logado, com os respetivos empréstimos
         $clientes = Client::where('user_id', $userId)
-            ->with(['loans' => function($query) {
+            ->with(['loans' => function ($query) {
                 $query->orderBy('created_at', 'desc');
             }])
             ->get();
@@ -36,37 +36,43 @@ class ReportController extends Controller
             'emitidoEm' => now(),
         ]);
 
-        return $pdf->download('extrato-geral-' . now()->format('Y-m-d') . '.pdf');
+        return $pdf->download('extrato-geral-'.now()->format('Y-m-d').'.pdf');
     }
 
     public function csv(): StreamedResponse
     {
-        $clientes = Client::where('user_id', Auth::id())
-            ->with(['loans'])
-            ->get();
+        $filename = 'extrato-geral-'.now()->format('Y-m-d').'.csv';
+        $userId = Auth::id();
 
-        $filename = 'extrato-geral-' . now()->format('Y-m-d') . '.csv';
-
-        return response()->streamDownload(function () use ($clientes) {
+        return response()->streamDownload(function () use ($userId) {
             $output = fopen('php://output', 'w');
-            fprintf($output, chr(0xEF) . chr(0xBB) . chr(0xBF));
+            fprintf($output, chr(0xEF).chr(0xBB).chr(0xBF));
             fputcsv($output, ['Cliente', 'BI', 'Contacto', 'Empréstimo', 'Capital', 'Total', 'Saldo', 'Vencimento', 'Estado']);
 
-            foreach ($clientes as $cliente) {
-                foreach ($cliente->loans as $loan) {
-                    fputcsv($output, [
-                        $cliente->name,
-                        $cliente->bi_number,
-                        $cliente->cell_number,
-                        $loan->id,
-                        $loan->principal,
-                        $loan->total_amount,
-                        $loan->balance,
-                        $loan->due_date,
-                        $loan->status,
-                    ]);
-                }
-            }
+            Loan::query()
+                ->whereHas('client', fn ($query) => $query->where('user_id', $userId))
+                ->with('client:id,name,bi_number,cell_number')
+                ->select(['id', 'client_id', 'principal', 'total_amount', 'balance', 'due_date', 'status'])
+                ->chunkById(500, function ($loans) use ($output) {
+                    foreach ($loans as $loan) {
+                        $cliente = $loan->client;
+                        if (! $cliente) {
+                            continue;
+                        }
+
+                        fputcsv($output, [
+                            $cliente->name,
+                            $cliente->bi_number,
+                            $cliente->cell_number,
+                            $loan->id,
+                            $loan->principal,
+                            $loan->total_amount,
+                            $loan->balance,
+                            $loan->due_date,
+                            $loan->status,
+                        ]);
+                    }
+                });
 
             fclose($output);
         }, $filename, [
@@ -100,6 +106,6 @@ class ReportController extends Controller
         return Pdf::loadView('reports.receipt', [
             'transaction' => $transaction,
             'emitidoEm' => now(),
-        ])->download('recibo-pagamento-' . $transaction->id . '.pdf');
+        ])->download('recibo-pagamento-'.$transaction->id.'.pdf');
     }
 }

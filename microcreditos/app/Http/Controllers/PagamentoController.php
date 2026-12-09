@@ -2,19 +2,19 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Loan;
 use App\Models\Client;
+use App\Models\Loan;
 use App\Models\Transaction;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class PagamentoController extends Controller
 {
     public function store(Request $request)
     {
         $request->validate([
-            'loan_id'     => 'required|exists:loans,id',
+            'loan_id' => 'required|exists:loans,id',
             'amount_paid' => 'required|numeric|min:0.01',
         ]);
 
@@ -22,12 +22,15 @@ class PagamentoController extends Controller
 
         DB::transaction(function () use ($request, &$valorPago) {
 
-            $loan = Loan::findOrFail($request->loan_id);
+            $loan = Loan::query()
+                ->whereKey($request->loan_id)
+                ->lockForUpdate()
+                ->firstOrFail();
             $client = Client::withoutGlobalScopes()
                 ->whereKey($loan->client_id)
                 ->first();
 
-            if (!$client || $client->user_id !== Auth::id()) {
+            if (! $client || $client->user_id !== Auth::id()) {
                 abort(403, 'Acesso Negado.');
             }
 
@@ -61,10 +64,10 @@ class PagamentoController extends Controller
             // Regista a transação
             Transaction::create([
                 'loan_id' => $loan->id,
-                'amount'  => $valorPago,
+                'amount' => $valorPago,
             ]);
         });
 
-        return back()->with('success', 'Pagamento de ' . number_format($valorPago, 2, ',', ' ') . ' MT registado com sucesso!');
+        return back()->with('success', 'Pagamento de '.number_format($valorPago, 2, ',', ' ').' MT registado com sucesso!');
     }
 }

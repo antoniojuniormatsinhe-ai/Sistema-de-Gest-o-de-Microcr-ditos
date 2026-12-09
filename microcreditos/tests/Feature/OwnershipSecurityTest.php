@@ -4,6 +4,7 @@ use App\Models\Client;
 use App\Models\Loan;
 use App\Models\Transaction;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
@@ -75,7 +76,7 @@ it('exports an excel-compatible csv report', function () {
     $this->actingAs($user)
         ->get(route('relatorio.csv'))
         ->assertOk()
-        ->assertDownload('extrato-geral-' . now()->format('Y-m-d') . '.csv');
+        ->assertDownload('extrato-geral-'.now()->format('Y-m-d').'.csv');
 });
 
 it('shows payment history only for the authenticated manager', function () {
@@ -100,7 +101,7 @@ it('shows payment history only for the authenticated manager', function () {
         'status' => 'active',
     ]);
 
-    \App\Models\Transaction::create([
+    Transaction::create([
         'loan_id' => $loan->id,
         'amount' => 100,
     ]);
@@ -138,6 +139,82 @@ it('filters the server-paginated dashboard by client name', function () {
         ->assertSee('Alzira Matola')
         ->assertDontSee('Mario Maputo')
         ->assertSee('Pesquisar nome, BI ou telefone');
+});
+
+it('calculates dashboard totals for the selected period and account', function () {
+    Carbon::setTestNow('2026-11-23 12:00:00');
+
+    try {
+        $user = User::factory()->create();
+        $other = User::factory()->create();
+
+        $client = Client::create([
+            'name' => 'Cliente do período',
+            'bi_number' => 'BI-PERIOD-1',
+            'cell_number' => '846000001',
+            'residence' => 'Maputo',
+            'user_id' => $user->id,
+        ]);
+        $loan = Loan::create([
+            'client_id' => $client->id,
+            'principal' => 1000,
+            'interest_rate' => 20,
+            'total_amount' => 1200,
+            'balance' => 1100,
+            'due_date' => '2026-11-20',
+            'status' => 'active',
+        ]);
+        Transaction::create(['loan_id' => $loan->id, 'amount' => 100]);
+
+        $outsidePeriodClient = Client::create([
+            'name' => 'Cliente fora do período',
+            'bi_number' => 'BI-PERIOD-2',
+            'cell_number' => '846000002',
+            'residence' => 'Maputo',
+            'user_id' => $user->id,
+        ]);
+        $outsidePeriodLoan = Loan::create([
+            'client_id' => $outsidePeriodClient->id,
+            'principal' => 500,
+            'interest_rate' => 20,
+            'total_amount' => 600,
+            'balance' => 600,
+            'due_date' => '2026-12-20',
+            'status' => 'active',
+        ]);
+        $outsidePeriodLoan->forceFill(['created_at' => '2026-10-15 12:00:00'])->save();
+        Transaction::create(['loan_id' => $outsidePeriodLoan->id, 'amount' => 75]);
+
+        $otherClient = Client::create([
+            'name' => 'Cliente de outra conta',
+            'bi_number' => 'BI-PERIOD-3',
+            'cell_number' => '846000003',
+            'residence' => 'Maputo',
+            'user_id' => $other->id,
+        ]);
+        Loan::create([
+            'client_id' => $otherClient->id,
+            'principal' => 900,
+            'interest_rate' => 20,
+            'total_amount' => 1080,
+            'balance' => 1080,
+            'due_date' => '2026-12-20',
+            'status' => 'active',
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('dashboard', ['ano' => 2026, 'mes' => 11]))
+            ->assertOk()
+            ->assertViewHas('capitalNaRua', 1000.0)
+            ->assertViewHas('totalGeralAPagar', 1200.0)
+            ->assertViewHas('saldoAReceber', 1136.0)
+            ->assertViewHas('capitalEmAtraso', 1136.0)
+            ->assertViewHas('totalRecebido', 175.0)
+            ->assertViewHas('emprestimosAtivos', 1)
+            ->assertViewHas('contratosEmAtraso', 1);
+    } finally {
+        Carbon::setTestNow();
+    }
 });
 
 it('downloads a payment receipt only for the owning manager', function () {

@@ -8,6 +8,7 @@ use App\Models\Transaction;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 
 class DashboardController extends Controller
 {
@@ -15,120 +16,114 @@ class DashboardController extends Controller
     {
         $request->validate([
             'search' => ['nullable', 'string', 'max:100'],
+            'mes' => ['nullable', Rule::in(array_merge(['todos'], range(1, 12)))],
+            'ano' => ['nullable', Rule::in(array_merge(['todos'], range(1900, 2200)))],
         ]);
 
-        // 0. Utilizador autenticado
         $userId = Auth::id();
-        $meusClientesIds = Client::query()->where('user_id', $userId)->pluck('id');
-
-        // 1. Capturar Filtros
         $search = trim((string) $request->input('search', ''));
-        $mes    = $request->input('mes');
-        $ano    = $request->input('ano');
+        $mes = $request->input('mes');
+        $ano = $request->input('ano');
 
-        // 2. Query da Tabela de Clientes (Filtrada por Pesquisa, Mês e Ano)
+        $applyPeriod = static function ($query, string $table) use ($mes, $ano): void {
+            $hasYear = is_numeric($ano);
+            $hasMonth = is_numeric($mes);
+
+            if ($hasYear && $hasMonth) {
+                $start = Carbon::createFromDate((int) $ano, (int) $mes, 1)->startOfMonth();
+                $query->whereBetween("{$table}.created_at", [$start, $start->copy()->endOfMonth()]);
+            } elseif ($hasYear) {
+                $start = Carbon::createFromDate((int) $ano, 1, 1)->startOfYear();
+                $query->whereBetween("{$table}.created_at", [$start, $start->copy()->endOfYear()]);
+            } elseif ($hasMonth) {
+                $query->whereMonth("{$table}.created_at", (int) $mes);
+            }
+        };
+
         $query = Client::query()->where('user_id', $userId)->with('loans');
 
-        // Filtra clientes que contraíram empréstimos no período selecionado
-        if ((!empty($ano) && $ano !== 'todos') || (!empty($mes) && $mes !== 'todos')) {
-            $query->whereHas('loans', function($q) use ($mes, $ano) {
-                if (!empty($ano) && $ano !== 'todos') {
-                    $q->whereYear('created_at', $ano);
-                }
-                if (!empty($mes) && $mes !== 'todos') {
-                    $q->whereMonth('created_at', $mes);
-                }
-            });
+        if (is_numeric($ano) || is_numeric($mes)) {
+            $query->whereHas('loans', fn ($loanQuery) => $applyPeriod($loanQuery, 'loans'));
         }
 
-        // Aplica o filtro de busca por Nome, BI ou Telemóvel
         if ($search !== '') {
-            $query->where(function($q) use ($search) {
+            $query->where(function ($q) use ($search) {
                 $q->where('name', 'like', "%{$search}%")
-                  ->orWhere('bi_number', 'like', "%{$search}%")
-                  ->orWhere('cell_number', 'like', "%{$search}%");
+                    ->orWhere('bi_number', 'like', "%{$search}%")
+                    ->orWhere('cell_number', 'like', "%{$search}%");
             });
         }
 
         $clientes = $query->paginate(10)->withQueryString();
 
-        // 3. Query dos Empréstimos Filtrada para os KPIs
-        $meusEmprestimosQuery = Loan::query()->whereIn('client_id', $meusClientesIds);
-
-        if (!empty($ano) && $ano !== 'todos') {
-            $meusEmprestimosQuery->whereYear('created_at', $ano);
-        }
-
-        if (!empty($mes) && $mes !== 'todos') {
-            $meusEmprestimosQuery->whereMonth('created_at', $mes);
-        }
-
-        $emprestimosColecao = $meusEmprestimosQuery->get();
-        $totalClientes      = Client::query()->where('user_id', $userId)->count();
-
-        // Métricas financeiras (Utilizando o accessor dinâmico do Model para o saldo a receber)
-        $capitalNaRua         = $emprestimosColecao->sum('principal');
-        $totalRetornoEsperado = $emprestimosColecao->sum('total_amount');
-        $lucroEsperado        = $totalRetornoEsperado - $capitalNaRua;
-        $saldoAReceber        = $emprestimosColecao->sum('balance'); // Aqui o Laravel chama automaticamente o getBalanceAttribute() com a multa dinâmica
-        $totalGeralAPagar     = $totalRetornoEsperado;
-
-        // 4. Transações e Total Recebido
-        $transactionsQuery = Transaction::query()->whereHas('loan', function($q) use ($meusClientesIds) {
-            $q->whereIn('client_id', $meusClientesIds);
-        });
-
-        if (!empty($ano) && $ano !== 'todos') {
-            $transactionsQuery->whereYear('created_at', $ano);
-        }
-        if (!empty($mes) && $mes !== 'todos') {
-            $transactionsQuery->whereMonth('created_at', $mes);
-        }
-
-        $totalRecebido = $transactionsQuery->sum('amount');
-
-        // 5. Contratos e Indicadores do Gráfico
+        $totalClientes = Client::query()->where('user_id', $userId)->count();
         $hoje = Carbon::now()->startOfDay();
 
-        $capitalEmAtraso = $emprestimosColecao->filter(function($loan) use ($hoje) {
-            $dueDate = str_contains($loan->due_date, '/')
-                ? Carbon::createFromFormat('d/m/Y', $loan->due_date)->startOfDay()
-                : Carbon::parse($loan->due_date)->startOfDay();
+        $emprestimosQuery = Loan::query()
+            ->whereHas('client', fn ($clientQuery) => $clientQuery->where('user_id', $userId));
+        $applyPeriod($emprestimosQuery, 'loans');
 
-            return $loan->balance > 0 && $dueDate->lt($hoje);
-        })->sum('balance');
+        $capitalNaRua = 0.0;
+        $totalGeralAPagar = 0.0;
+        $saldoAReceber = 0.0;
+        $capitalEmAtraso = 0.0;
+        $emprestimosAtivos = 0;
+        $contratosEmAtraso = 0;
+        $totalEmprestimos = 0;
 
-        $emprestimosAtivos = $emprestimosColecao->where('balance', '>', 0)->count();
+        foreach ($emprestimosQuery
+            ->select(['id', 'client_id', 'principal', 'total_amount', 'balance', 'due_date'])
+            ->cursor() as $loan) {
+            $totalEmprestimos++;
+            $capitalNaRua += (float) $loan->principal;
+            $totalGeralAPagar += (float) $loan->total_amount;
 
-        $contratosEmAtraso = $emprestimosColecao->filter(function($loan) use ($hoje) {
-            $dueDate = str_contains($loan->due_date, '/')
-                ? Carbon::createFromFormat('d/m/Y', $loan->due_date)->startOfDay()
-                : Carbon::parse($loan->due_date)->startOfDay();
+            $balance = (float) $loan->balance;
+            $dueDate = Carbon::parse($loan->getRawOriginal('due_date'))->startOfDay();
+            $isOverdue = $balance > 0 && $dueDate->lt($hoje);
 
-            return $loan->balance > 0 && $dueDate->lt($hoje);
-        })->count();
+            $saldoAReceber += $balance;
+            if ($balance > 0) {
+                $emprestimosAtivos++;
+            }
+            if ($isOverdue) {
+                $contratosEmAtraso++;
+                $capitalEmAtraso += $balance;
+            }
+        }
 
-        $contratosEmDia = $emprestimosColecao->count() - $contratosEmAtraso;
+        $lucroEsperado = $totalGeralAPagar - $capitalNaRua;
+        $contratosEmDia = $totalEmprestimos - $contratosEmAtraso;
+
+        $transactionsQuery = Transaction::query()
+            ->whereHas('loan.client', fn ($clientQuery) => $clientQuery->where('user_id', $userId));
+        $applyPeriod($transactionsQuery, 'transactions');
+        $totalRecebido = $transactionsQuery->sum('amount');
 
         return view('Dashboard.index', [
-            'clientes'          => $clientes,
-            'totalClientes'     => $totalClientes,
-            'capitalNaRua'      => $capitalNaRua,
-            'saldoAReceber'     => $saldoAReceber,
-            'lucroEsperado'     => $lucroEsperado,
-            'totalRecebido'     => $totalRecebido,
-            'capitalEmAtraso'   => $capitalEmAtraso,
+            'clientes' => $clientes,
+            'totalClientes' => $totalClientes,
+            'capitalNaRua' => $capitalNaRua,
+            'saldoAReceber' => $saldoAReceber,
+            'lucroEsperado' => $lucroEsperado,
+            'totalRecebido' => $totalRecebido,
+            'capitalEmAtraso' => $capitalEmAtraso,
             'emprestimosAtivos' => $emprestimosAtivos,
-            'totalGeralAPagar'  => $totalGeralAPagar,
-            'contratosEmDia'    => $contratosEmDia,
+            'totalGeralAPagar' => $totalGeralAPagar,
+            'contratosEmDia' => $contratosEmDia,
             'contratosEmAtraso' => $contratosEmAtraso,
         ]);
     }
 
     public function create() {}
+
     public function store(Request $request) {}
+
     public function show(string $id) {}
+
     public function edit(string $id) {}
+
     public function update(Request $request, string $id) {}
+
     public function destroy(string $id) {}
 }
