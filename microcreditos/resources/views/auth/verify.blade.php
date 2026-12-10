@@ -1,11 +1,14 @@
+<link rel="stylesheet" href="{{ asset('css/app-ui.css') }}">
 <div class="verify-container">
     <div class="verify-card">
-        <h2>Verificação de Conta</h2>
+        <p class="verify-brand">Microcrédito</p>
+        <h2>Verificação da conta</h2>
+        <p class="verify-description">Introduza o código enviado para confirmar o seu endereço de email.</p>
 
         @if (session('verification_code'))
-            <div style="background: #e2e8f0; padding: 15px; margin-bottom: 20px; border-radius: 5px; text-align: center;">
+            <div class="verification-code">
                 <p style="margin: 0; font-size: 16px;">O seu código de verificação é:</p>
-                <h2 style="margin: 5px 0 0 0; color: #1e293b;">{{ session('verification_code') }}</h2>
+                <h2 style="margin: 5px 0 0 0;">{{ session('verification_code') }}</h2>
             </div>
         @endif
 
@@ -31,24 +34,48 @@
         align-items: center;
         justify-content: center;
         min-height: 100vh;
-        background-color: #f3f4f6;
-        font-family: system-ui, -apple-system, sans-serif;
+        background-color: #f3f5f7;
+        color: #26313d;
+        font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
     }
     .verify-card {
         width: 100%;
         max-width: 400px;
         padding: 32px;
         background-color: #ffffff;
-        border-radius: 8px;
-        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        border: 1px solid #dfe4e9;
+        border-radius: 10px;
+        box-shadow: 0 8px 24px rgba(31, 41, 55, 0.07);
     }
     .verify-card h2 {
         font-size: 24px;
         font-weight: bold;
         text-align: center;
-        color: #1f2937;
+        color: #26313d;
         margin-bottom: 24px;
         margin-top: 0;
+    }
+    .verify-brand {
+        margin: 0 0 24px;
+        color: #315a7d;
+        font-size: 14px;
+        font-weight: 600;
+        text-align: center;
+    }
+    .verify-description {
+        margin: -12px 0 24px;
+        color: #697586;
+        font-size: 14px;
+        line-height: 1.5;
+        text-align: center;
+    }
+    .verification-code {
+        margin-bottom: 20px;
+        padding: 15px;
+        border: 1px solid #dfe4e9;
+        border-radius: 6px;
+        background: #f7f8f9;
+        text-align: center;
     }
     .form-group {
         margin-bottom: 24px;
@@ -72,8 +99,8 @@
         box-sizing: border-box;
     }
     .form-group input:focus {
-        border-color: #2563eb;
-        box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
+        border-color: #6685a0;
+        box-shadow: 0 0 0 3px rgba(49, 90, 125, 0.12);
     }
     .error-message {
         font-size: 14px;
@@ -84,7 +111,7 @@
     button[type="submit"] {
         width: 100%;
         padding: 10px 16px;
-        background-color: #2563eb;
+        background-color: #315a7d;
         color: #ffffff;
         font-weight: 600;
         border: none;
@@ -92,6 +119,6 @@
         cursor: pointer;
     }
     button[type="submit"]:hover {
-        background-color: #1d4ed8;
+        background-color: #264968;
     }
 </style>

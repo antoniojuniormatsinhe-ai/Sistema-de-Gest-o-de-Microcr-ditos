@@ -6,9 +6,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Perfil do Cliente - {{ $cliente->name }}</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="{{ asset('css/app-ui.css') }}">
 </head>
 
-<body class="bg-gray-100 font-sans min-h-screen py-10">
+<body class="app-ui bg-gray-100 font-sans min-h-screen py-10">
 
     <div class="max-w-5xl mx-auto px-4">
 
@@ -46,7 +47,7 @@
         @endif
 
         <form action="{{ route('whatsapp.send') }}" method="POST"
-            class="mb-6 bg-white border border-gray-200 rounded-lg shadow-sm p-5">
+            class="report-card mb-6 bg-white border border-gray-200 rounded-lg shadow-sm p-5">
             @csrf
             <input type="hidden" name="client_id" value="{{ $cliente->id }}">
             <div class="flex flex-col lg:flex-row gap-3">
@@ -60,8 +61,8 @@
             </div>
         </form>
 
-        <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mb-8">
-            <h2 class="text-xl font-bold text-gray-800 mb-4 border-b pb-2">👤 Dados do Cliente</h2>
+        <div class="report-card bg-white rounded-lg shadow-sm border border-gray-200 p-6 mb-8">
+            <h2 class="text-xl font-bold text-gray-800 mb-4 border-b pb-2">Dados do cliente</h2>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
                 <div><span class="text-gray-500 block">Nome Completo</span><span
@@ -105,7 +106,7 @@
                         @else
                             <a href="{{ asset($cliente->bi_document) }}" target="_blank"
                                 class="inline-flex items-center gap-2 text-blue-600 hover:text-blue-800 font-medium text-sm bg-blue-50 px-3 py-2 rounded-lg border border-blue-100">
-                                📄 Ver Documento PDF Anexado
+                                Ver documento PDF
                             </a>
                         @endif
                     </div>
@@ -133,8 +134,8 @@
         @endif
 
 
-        <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mb-8">
-            <h2 class="text-xl font-bold text-gray-800 mb-4 border-b pb-2">💰 Empréstimos do Cliente</h2>
+        <div class="report-card bg-white rounded-lg shadow-sm border border-gray-200 p-6 mb-8">
+            <h2 class="text-xl font-bold text-gray-800 mb-4 border-b pb-2">Empréstimos do cliente</h2>
 
             @if ($cliente->loans->isEmpty())
                 <p class="text-gray-500 text-sm">Este cliente ainda não tem histórico de empréstimos.</p>
@@ -243,7 +244,7 @@
         </div>
 
         <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-            <h2 class="text-xl font-bold text-gray-800 mb-4 border-b pb-2">📋 Extrato de Pagamentos Efetuados</h2>
+            <h2 class="text-xl font-bold text-gray-800 mb-4 border-b pb-2">Histórico de pagamentos</h2>
 
             @php
                 $transacoes = $cliente->loans->flatMap->transactions->sortByDesc('created_at');

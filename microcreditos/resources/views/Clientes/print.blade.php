@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Extrato - {{ $cliente->name }}</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="{{ asset('css/app-ui.css') }}">
     <style>
         @media print {
             .no-print { display: none !important; }
@@ -12,7 +13,7 @@
         }
     </style>
 </head>
-<body class="bg-gray-100 text-black font-sans p-8">
+<body class="app-ui report-page bg-gray-100 text-black font-sans p-8">
 
     <div class="max-w-4xl mx-auto bg-white p-10 shadow-sm border border-gray-200">
 
@@ -103,7 +104,7 @@
 
     <div class="mt-8 text-center no-print space-x-4">
         <button onclick="window.print()" class="px-6 py-2 bg-blue-600 text-white rounded font-medium shadow hover:bg-blue-700">
-            🖨️ Tentar Imprimir Novamente
+            Tentar imprimir novamente
         </button>
         <button onclick="window.close()" class="px-6 py-2 bg-gray-300 text-gray-800 rounded font-medium shadow hover:bg-gray-400">
             Fechar Separador

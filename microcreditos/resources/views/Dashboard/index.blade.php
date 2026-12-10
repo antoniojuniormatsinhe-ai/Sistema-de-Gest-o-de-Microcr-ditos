@@ -3,40 +3,40 @@
 @section('title', 'Gestão Microcrédito - Dashboard')
 
 @section('content')
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <main class="dashboard-page max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
 
         <!-- Cabeçalho e Ações Principais -->
-        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div class="dashboard-heading flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             <div>
-                <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Painel de Gestão Financeira</h1>
-                <p class="text-sm text-slate-500 mt-1">Resumo consolidado e carteira de clientes atualizados a
+                <h1 class="text-2xl font-semibold text-slate-900 tracking-tight">Resumo da carteira</h1>
+                <p class="text-sm text-slate-500 mt-1">Indicadores de crédito e actividade actualizados a
                     {{ date('d/m/Y') }}</p>
             </div>
-            <div class="flex items-center gap-3">
+            <div class="dashboard-actions flex items-center gap-2">
                 <a href="{{ route('relatorio.pdf') }}"
-                    class="inline-flex items-center gap-2 bg-rose-600 hover:bg-rose-700 text-white font-semibold py-2.5 px-4 rounded-xl shadow-sm transition-all text-sm">
-                    PDF
+                    class="inline-flex items-center gap-2 bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 font-semibold py-2.5 px-4 rounded-xl shadow-sm transition-all text-sm">
+                    Relatório PDF
                 </a>
                 <a href="{{ route('relatorio.csv') }}"
-                    class="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 px-4 rounded-xl shadow-sm transition-all text-sm">
-                    Excel (.csv)
+                    class="inline-flex items-center gap-2 bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 font-semibold py-2.5 px-4 rounded-xl shadow-sm transition-all text-sm">
+                    Exportar CSV
                 </a>
                 <a href="{{ route('pagamentos.history') }}"
                     class="inline-flex items-center gap-2 bg-white border border-slate-200 text-slate-700 font-semibold py-2.5 px-4 rounded-xl shadow-sm hover:bg-slate-50 transition-all text-sm">
-                    Histórico
+                    Pagamentos
                 </a>
                 <a href="{{ route('relatorio.geral') }}" target="_blank"
-                    class="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 px-4 rounded-xl shadow-sm hover:shadow transition-all text-sm">
+                    class="inline-flex items-center gap-2 bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 font-semibold py-2.5 px-4 rounded-xl shadow-sm transition-all text-sm">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z">
                         </path>
                     </svg>
-                    Imprimir Extrato
+                    Extrato geral
                 </a>
                 <a href="{{ route('profile.edit') }}"
-                    class="inline-flex items-center gap-2 px-4 py-2.5 bg-white border border-slate-200 rounded-xl font-semibold text-xs text-slate-700 uppercase tracking-widest hover:bg-slate-50 transition shadow-sm">
-                    ⚙️ Meu Perfil
+                    class="inline-flex items-center gap-2 px-4 py-2.5 bg-white border border-slate-200 rounded-xl font-semibold text-sm text-slate-700 hover:bg-slate-50 transition shadow-sm">
+                    Perfil
                 </a>
             </div>
         </div>
@@ -75,7 +75,7 @@
                     <label for="mesSelect" class="text-xs font-bold text-slate-500 uppercase px-2">Mês:</label>
                     <select id="mesSelect" name="mes"
                         class="bg-white border border-slate-200 text-slate-800 text-sm rounded-lg focus:ring-emerald-500 focus:border-emerald-500 p-2 font-semibold cursor-pointer outline-none">
-                        <option value="todos" {{ request('mes') == 'todos' ? 'selected' : '' }}>🗓️ Todos os Meses</option>
+                        <option value="todos" {{ request('mes') == 'todos' ? 'selected' : '' }}>Todos os meses</option>
                         @foreach (range(1, 12) as $m)
                             <option value="{{ $m }}" {{ request('mes') == $m ? 'selected' : '' }}>
                                 {{ Carbon\Carbon::create()->month($m)->locale('pt')->monthName }}
@@ -108,7 +108,7 @@
         <!-- Indicador de Seleção Ativa -->
         <div
             class="bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-2.5 rounded-xl text-xs font-bold flex items-center justify-between">
-            <span>📊 Exibindo Dados Consolidados da Carteira</span>
+            <span>Resumo consolidado da carteira</span>
             <span
                 class="bg-emerald-200 text-emerald-900 px-2.5 py-0.5 rounded-full font-mono text-[11px]">{{ $emprestimosAtivos ?? 0 }}
                 Empréstimos Ativos</span>
@@ -118,7 +118,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
 
             <!-- Total de Clientes -->
-            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm relative overflow-hidden">
+            <div class="metric-card bg-white p-5 rounded-2xl border border-slate-200 shadow-sm relative overflow-hidden">
                 <div class="absolute top-0 right-0 w-2 h-full bg-slate-800"></div>
                 <span class="text-xs font-bold uppercase text-slate-400 tracking-wider">Total de Clientes</span>
                 <div class="mt-2 flex items-baseline justify-between">
@@ -129,7 +129,7 @@
             </div>
 
             <!-- Capital Investido -->
-            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm relative overflow-hidden">
+            <div class="metric-card bg-white p-5 rounded-2xl border border-slate-200 shadow-sm relative overflow-hidden">
                 <div class="absolute top-0 right-0 w-2 h-full bg-amber-500"></div>
                 <span class="text-xs font-bold uppercase text-slate-400 tracking-wider">Capital Concedido</span>
                 <div class="mt-2 flex items-baseline justify-between">
@@ -140,7 +140,7 @@
             </div>
 
             <!-- Total Arrecadado -->
-            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm relative overflow-hidden">
+            <div class="metric-card bg-white p-5 rounded-2xl border border-slate-200 shadow-sm relative overflow-hidden">
                 <div class="absolute top-0 right-0 w-2 h-full bg-blue-500"></div>
                 <span class="text-xs font-bold uppercase text-slate-400 tracking-wider">Total Recebido</span>
                 <div class="mt-2 flex items-baseline justify-between">
@@ -151,7 +151,7 @@
             </div>
 
             <!-- Em Atraso / Risco -->
-            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm relative overflow-hidden">
+            <div class="metric-card bg-white p-5 rounded-2xl border border-slate-200 shadow-sm relative overflow-hidden">
                 <div class="absolute top-0 right-0 w-2 h-full bg-rose-500"></div>
                 <span class="text-xs font-bold uppercase text-slate-400 tracking-wider">Em Atraso</span>
                 <div class="mt-2 flex items-baseline justify-between">
@@ -162,7 +162,7 @@
             </div>
 
             <!-- Projeção de Lucro -->
-            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm relative overflow-hidden">
+            <div class="metric-card bg-white p-5 rounded-2xl border border-slate-200 shadow-sm relative overflow-hidden">
                 <div class="absolute top-0 right-0 w-2 h-full bg-indigo-500"></div>
                 <span class="text-xs font-bold uppercase text-slate-400 tracking-wider">Lucro Esperado</span>
                 <div class="mt-2 flex items-baseline justify-between">
@@ -173,7 +173,7 @@
             </div>
 
             <!-- Por Receber -->
-            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm relative overflow-hidden">
+            <div class="metric-card bg-white p-5 rounded-2xl border border-slate-200 shadow-sm relative overflow-hidden">
                 <div class="absolute top-0 right-0 w-2 h-full bg-emerald-500"></div>
                 <span class="text-xs font-bold uppercase text-slate-400 tracking-wider">Saldo a Receber</span>
                 <div class="mt-2 flex items-baseline justify-between">
@@ -184,7 +184,7 @@
             </div>
 
             <!-- Total Contratado -->
-            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm relative overflow-hidden">
+            <div class="metric-card bg-white p-5 rounded-2xl border border-slate-200 shadow-sm relative overflow-hidden">
                 <div class="absolute top-0 right-0 w-2 h-full bg-purple-500"></div>
                 <span class="text-xs font-bold uppercase text-slate-400 tracking-wider">Total Contratado</span>
                 <div class="mt-2 flex items-baseline justify-between">
@@ -195,7 +195,7 @@
             </div>
 
             <!-- Empréstimos Ativos -->
-            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm relative overflow-hidden">
+            <div class="metric-card bg-white p-5 rounded-2xl border border-slate-200 shadow-sm relative overflow-hidden">
                 <div class="absolute top-0 right-0 w-2 h-full bg-cyan-500"></div>
                 <span class="text-xs font-bold uppercase text-slate-400 tracking-wider">Contratos Ativos</span>
                 <div class="mt-2 flex items-baseline justify-between">
@@ -210,7 +210,7 @@
         <!-- GRÁFICOS VISUAIS -->
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <!-- Gráfico de Comparativo -->
-            <div class="lg:col-span-2 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <div class="dashboard-panel lg:col-span-2 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
                 <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
                     <div>
                         <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wider">Evolução da Carteira
@@ -225,7 +225,7 @@
             </div>
 
             <!-- Gráfico de Distribuição do Estado -->
-            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <div class="dashboard-panel bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
                 <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
                     <div>
                         <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wider">Estado Geral dos Contratos
@@ -240,12 +240,12 @@
         </div>
 
         <!-- TABELA PRINCIPAL DE CLIENTES -->
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="dashboard-panel bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
             <div
-                class="p-5 border-b border-slate-200 bg-slate-900 text-white flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                class="dashboard-directory-heading p-5 border-b border-slate-200 bg-slate-900 text-white flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <div>
                     <h3 class="text-base font-bold flex items-center space-x-2">
-                        <span>📋 Diretório de Clientes & Carteiras de Dívida</span>
+                        <span>Clientes e carteira de crédito</span>
                     </h3>
                     <p class="text-xs text-slate-400">Lista completa de clientes</p>
                 </div>
@@ -361,7 +361,7 @@
                                     @if ($saldoTotal > 0)
                                         @if ($temAtraso)
                                             <span
-                                                class="px-3 py-1 inline-flex text-xs leading-5 font-bold rounded-full bg-rose-100 text-rose-700 border border-rose-200 animate-pulse">
+                                                class="px-3 py-1 inline-flex text-xs leading-5 font-bold rounded-full bg-rose-100 text-rose-700 border border-rose-200">
                                                 Atrasado (+1%/dia)
                                             </span>
                                         @elseif ($venceHoje)
@@ -495,7 +495,7 @@
                             {{ $totalRecebido ?? 0 }},
                             {{ $saldoAReceber ?? 0 }}
                         ],
-                        backgroundColor: ['#0f172a', '#10b981', '#f59e0b'],
+                        backgroundColor: ['#315a7d', '#6d879e', '#a6b4c0'],
                         borderRadius: 8
                     }]
                 },
@@ -525,7 +525,7 @@
                             {{ $contratosEmDia ?? 0 }},
                             {{ $contratosEmAtraso ?? 0 }}
                         ],
-                        backgroundColor: ['#10b981', '#f43f5e'],
+                        backgroundColor: ['#617f6b', '#b86b6b'],
                         borderWidth: 2,
                         borderColor: '#ffffff'
                     }]

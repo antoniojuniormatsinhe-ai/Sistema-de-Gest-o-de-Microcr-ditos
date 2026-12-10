@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <title>Extrato Geral de Clientes e Dívidas</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="{{ asset('css/app-ui.css') }}">
     <style>
         @media print {
             .no-print { display: none; }
@@ -12,9 +13,9 @@
         }
     </style>
 </head>
-<body class="bg-gray-100 text-gray-800 p-8">
+<body class="app-ui report-page bg-gray-100 text-gray-800 p-8">
 
-    <div class="max-w-6xl mx-auto bg-white p-6 rounded-lg shadow-md">
+    <div class="report-card max-w-6xl mx-auto bg-white p-6 rounded-lg shadow-md">
         <!-- Cabeçalho do Relatório -->
         <div class="flex justify-between items-center border-b pb-4 mb-6">
             <div>
