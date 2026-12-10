@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Client;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 
 class ClientController extends Controller
 {
@@ -32,9 +33,9 @@ class ClientController extends Controller
         // 1. Validação dos dados com verificação de duplicados e mensagens amigáveis
         $validatedData = $request->validate([
             'name'         => 'required|string|max:255',
-            'bi_number'    => 'required|string|unique:clients,bi_number',
-            'cell_number'  => 'required|string',
-            'cell_number2' => 'nullable|string',
+            'bi_number'    => ['required', 'string', 'max:255', 'unique:clients,bi_number'],
+            'cell_number'  => ['required', 'string', 'max:20', 'unique:clients,cell_number'],
+            'cell_number2' => ['nullable', 'string', 'max:20', 'unique:clients,cell_number2'],
             'residence'    => 'required|string',
             'guarantee'    => 'nullable|string',
             'bi_document'  => 'nullable|file|mimes:jpeg,png,jpg,pdf|max:2048',
@@ -104,9 +105,9 @@ class ClientController extends Controller
         // 1. Validação dos dados de edição
         $validatedData = $request->validate([
             'name' => 'required|string|max:255',
-            'bi_number' => 'required|string|unique:clients,bi_number,' . $id,
-            'cell_number' => 'required|string',
-            'cell_number2' => 'nullable|string',
+            'bi_number' => ['required', 'string', 'max:255', Rule::unique('clients', 'bi_number')->ignore($id)],
+            'cell_number' => ['required', 'string', 'max:20', Rule::unique('clients', 'cell_number')->ignore($id)],
+            'cell_number2' => ['nullable', 'string', 'max:20', Rule::unique('clients', 'cell_number2')->ignore($id)],
             'residence' => 'required|string',
             'guarantee' => 'nullable|string',
             'bi_document' => 'nullable|file|mimes:jpeg,png,jpg,pdf|max:2048',
