@@ -1,26 +1,26 @@
-<nav class="bg-white border-b border-slate-200 shadow-sm sticky top-0 z-50">
+<nav class="navbar-shell bg-white border-b border-slate-200 shadow-sm sticky top-0 z-50">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex justify-between h-16 items-center">
 
             <!-- Logo e Menus Desktop -->
             <div class="flex items-center gap-8">
                 <div class="flex-shrink-0 flex items-center gap-2">
-                    <div class="bg-blue-600 p-1.5 rounded-lg shadow-sm">
+                    <div class="brand-mark bg-blue-600 p-1.5 rounded-lg shadow-sm">
                         <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
                         </svg>
                     </div>
-                    <span class="font-bold text-xl tracking-tight text-slate-900">Micro<span class="text-blue-600">Crédito</span></span>
+                    <span class="font-semibold text-lg tracking-tight text-slate-900">Microcrédito</span>
                 </div>
                 
                 <div class="hidden sm:flex sm:space-x-1">
-                    <a href="{{ route('dashboard.index') }}" class="bg-slate-100 text-blue-700 px-3 py-2 rounded-md text-sm font-semibold transition-colors">
+                    <a href="{{ route('dashboard.index') }}" class="nav-item {{ request()->routeIs('dashboard', 'dashboard.index') ? 'bg-slate-100 text-slate-900 font-semibold' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50 font-medium' }} px-3 py-2 rounded-md text-sm transition-colors">
                         Dashboard
                     </a>
-                    <a href="{{ route('clientes.create') }}" class="text-slate-500 hover:text-slate-900 hover:bg-slate-50 px-3 py-2 rounded-md text-sm font-medium transition-colors">
+                    <a href="{{ route('clientes.create') }}" class="nav-item {{ request()->routeIs('clientes.create') ? 'bg-slate-100 text-slate-900 font-semibold' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50 font-medium' }} px-3 py-2 rounded-md text-sm transition-colors">
                         Novo Cliente
                     </a>
-                    <a href="{{ route('emprestimos.create') }}" class="text-slate-500 hover:text-slate-900 hover:bg-slate-50 px-3 py-2 rounded-md text-sm font-medium transition-colors">
+                    <a href="{{ route('emprestimos.create') }}" class="nav-item {{ request()->routeIs('emprestimos.create') ? 'bg-slate-100 text-slate-900 font-semibold' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50 font-medium' }} px-3 py-2 rounded-md text-sm transition-colors">
                         Novo Empréstimo
                     </a>
                 </div>

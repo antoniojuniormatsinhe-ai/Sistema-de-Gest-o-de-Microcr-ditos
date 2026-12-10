@@ -5,11 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Editar Empréstimo - Gestão Microcrédito</title>
     
-    <!-- Fonte Inter -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -21,8 +16,9 @@
             }
         }
     </script>
+    <link rel="stylesheet" href="{{ asset('css/app-ui.css') }}">
 </head>
-<body class="bg-slate-50 flex items-center justify-center min-h-screen font-sans py-10">
+<body class="app-ui bg-slate-50 flex items-center justify-center min-h-screen font-sans py-10">
 
     <div class="max-w-2xl w-full mx-auto px-4">
         
@@ -34,7 +30,7 @@
             </a>
         </div>
 
-        <div class="bg-white p-8 rounded-xl shadow-sm border border-slate-200">
+        <div class="form-card bg-white p-8 rounded-xl shadow-sm border border-slate-200">
             
             <div class="mb-6 flex justify-between items-center border-b border-slate-100 pb-4">
                 <div>

@@ -3,10 +3,10 @@
 @section('title', 'Novo Cliente - Gestão Microcrédito')
 
 @section('content')
-<main class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+<main class="form-page max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
 
 
-    <div class="bg-white p-8 rounded-xl shadow-sm border border-slate-200 w-full">
+    <div class="form-card bg-white p-8 rounded-xl shadow-sm border border-slate-200 w-full">
 
         <div class="mb-8 border-b border-slate-100 pb-5">
             <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Registar Cliente</h1>
