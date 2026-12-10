@@ -61,6 +61,125 @@ it('does not allow a manager to register a payment on another manager loan', fun
         ->assertForbidden();
 });
 
+it('rejects payments above the current balance without changing the loan', function () {
+    $user = User::factory()->create();
+    $client = Client::create([
+        'name' => 'Cliente sem pagamento excedente',
+        'bi_number' => 'BI-OVERPAYMENT',
+        'cell_number' => '847000001',
+        'residence' => 'Maputo',
+        'user_id' => $user->id,
+    ]);
+    $loan = Loan::create([
+        'client_id' => $client->id,
+        'principal' => 1000,
+        'interest_rate' => 20,
+        'total_amount' => 1200,
+        'balance' => 1200,
+        'due_date' => now()->addMonth()->toDateString(),
+        'status' => 'active',
+    ]);
+
+    $this->actingAs($user)
+        ->post(route('pagamentos.store'), [
+            'loan_id' => $loan->id,
+            'amount_paid' => '1200.01',
+        ])
+        ->assertSessionHasErrors('amount_paid');
+
+    $this->assertDatabaseHas('loans', ['id' => $loan->id, 'balance' => 1200, 'status' => 'active']);
+    $this->assertDatabaseCount('transactions', 0);
+});
+
+it('keeps overdue penalties outstanding when a partial payment exceeds the base balance', function () {
+    Carbon::setTestNow('2026-11-23 12:00:00');
+
+    try {
+        $user = User::factory()->create();
+        $client = Client::create([
+            'name' => 'Cliente com mora parcial',
+            'bi_number' => 'BI-PARTIAL-PENALTY',
+            'cell_number' => '847000002',
+            'residence' => 'Maputo',
+            'user_id' => $user->id,
+        ]);
+        $loan = Loan::create([
+            'client_id' => $client->id,
+            'principal' => 1000,
+            'interest_rate' => 20,
+            'total_amount' => 1200,
+            'balance' => 1000,
+            'due_date' => '2026-11-22',
+            'status' => 'active',
+        ]);
+
+        $this->actingAs($user)
+            ->post(route('pagamentos.store'), [
+                'loan_id' => $loan->id,
+                'amount_paid' => '1005.00',
+            ])
+            ->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('loans', ['id' => $loan->id, 'balance' => -5, 'status' => 'active']);
+        $this->assertDatabaseHas('transactions', ['loan_id' => $loan->id, 'amount' => 1005]);
+        expect($loan->fresh()->balance)->toBe(7.0);
+    } finally {
+        Carbon::setTestNow();
+    }
+});
+
+it('marks an overdue loan paid only after the penalty-inclusive balance is settled', function () {
+    Carbon::setTestNow('2026-11-23 12:00:00');
+
+    try {
+        $user = User::factory()->create();
+        $client = Client::create([
+            'name' => 'Cliente com liquidação de mora',
+            'bi_number' => 'BI-SETTLE-PENALTY',
+            'cell_number' => '847000003',
+            'residence' => 'Maputo',
+            'user_id' => $user->id,
+        ]);
+        $loan = Loan::create([
+            'client_id' => $client->id,
+            'principal' => 1000,
+            'interest_rate' => 20,
+            'total_amount' => 1200,
+            'balance' => 1000,
+            'due_date' => '2026-11-22',
+            'status' => 'active',
+        ]);
+
+        $this->actingAs($user)
+            ->post(route('pagamentos.store'), [
+                'loan_id' => $loan->id,
+                'amount_paid' => '1012.00',
+            ])
+            ->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('loans', ['id' => $loan->id, 'balance' => -12, 'status' => 'paid']);
+        expect($loan->fresh()->balance)->toBe(0.0);
+    } finally {
+        Carbon::setTestNow();
+    }
+});
+
+it('preserves leading zeroes in client phone numbers', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)
+        ->post(route('clientes.store'), [
+            'name' => 'Cliente com zero inicial',
+            'bi_number' => 'BI-LEADING-ZERO',
+            'cell_number' => '084123456',
+            'residence' => 'Maputo',
+        ])
+        ->assertRedirect(route('dashboard.index'));
+
+    $client = Client::withoutGlobalScopes()->where('bi_number', 'BI-LEADING-ZERO')->firstOrFail();
+    expect($client->getRawOriginal('cell_number'))->toBe('084123456');
+});
+
 it('exports a report as pdf', function () {
     $user = User::factory()->create();
 

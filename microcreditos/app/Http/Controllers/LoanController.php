@@ -6,6 +6,8 @@ use Illuminate\Http\Request;
 use App\Models\Loan;
 use App\Models\Client;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class LoanController extends Controller
 {
@@ -19,8 +21,8 @@ class LoanController extends Controller
     {
         $validatedData = $request->validate([
             'client_id'     => ['required', 'integer', 'exists:clients,id'],
-            'principal'     => 'required|numeric|min:1',
-            'interest_rate' => 'required|numeric|min:0',
+            'principal'     => ['required', 'numeric', 'decimal:0,2', 'min:1', 'max:99999999.99'],
+            'interest_rate' => ['required', 'numeric', 'decimal:0,2', 'min:0', 'max:999.99'],
             'due_date'      => 'required|date|after_or_equal:today',
         ]);
 
@@ -35,7 +37,13 @@ class LoanController extends Controller
         $capital = (float) $validatedData['principal'];
         $juros = (float) $validatedData['interest_rate'];
 
-        $valorTotal = $capital + ($capital * ($juros / 100));
+        $valorTotal = round($capital + ($capital * ($juros / 100)), 2);
+
+        if ($valorTotal > 99999999.99) {
+            throw ValidationException::withMessages([
+                'principal' => 'O valor total do empréstimo excede o limite suportado pela base de dados.',
+            ]);
+        }
 
         Loan::create([
             'client_id'         => $validatedData['client_id'],
@@ -64,48 +72,48 @@ class LoanController extends Controller
 
     public function update(Request $request, string $id)
     {
-        $request->validate([
-            'principal'     => 'required|numeric|min:1',
-            'interest_rate' => 'nullable|numeric|min:0',
-            'due_date'      => 'required|date',
+        $validated = $request->validate([
+            'principal'     => ['required', 'numeric', 'decimal:0,2', 'min:1', 'max:99999999.99'],
+            'interest_rate' => ['nullable', 'numeric', 'decimal:0,2', 'min:0', 'max:999.99'],
+            'due_date'      => ['required', 'date'],
         ]);
 
-        $loan = Loan::findOrFail($id);
+        $loan = DB::transaction(function () use ($validated, $id) {
+            $loan = Loan::query()->whereKey($id)->lockForUpdate()->firstOrFail();
 
-        if ($loan->client->user_id !== Auth::id()) {
-            abort(403, 'Acesso Negado. Este cliente não lhe pertence.');
-        }
+            if ($loan->client->user_id !== Auth::id()) {
+                abort(403, 'Acesso Negado. Este cliente não lhe pertence.');
+            }
 
-        $novoCapital = (float) $request->principal;
-        $taxaJuro = (float) ($request->interest_rate ?? $loan->interest_rate ?? 30);
+            $novoCapital = (float) $validated['principal'];
+            $taxaJuro = (float) ($validated['interest_rate'] ?? $loan->interest_rate ?? 30);
+            $novoTotal = round($novoCapital + ($novoCapital * ($taxaJuro / 100)), 2);
 
-        $novoTotal = $novoCapital + ($novoCapital * ($taxaJuro / 100));
+            if ($novoTotal > 99999999.99) {
+                throw ValidationException::withMessages([
+                    'principal' => 'O valor total do empréstimo excede o limite suportado pela base de dados.',
+                ]);
+            }
 
-        $somaTransacoes = (float) $loan->transactions()->sum('amount');
+            $somaTransacoes = (float) $loan->transactions()->sum('amount');
 
-        // Se houver transações registadas usa a soma; caso contrário, calcula a diferença do saldo base
-        if ($somaTransacoes > 0) {
-            $totalPagamentos = $somaTransacoes;
-        } else {
-            $totalPagamentos = (float) $loan->total_amount - (float) $loan->getRawOriginal('balance');
-        }
+            // Older loans may not have transaction rows, so use their stored balance as a fallback.
+            $totalPagamentos = $somaTransacoes > 0
+                ? $somaTransacoes
+                : (float) $loan->total_amount - (float) $loan->getRawOriginal('balance');
+            $novoSaldoBase = round($novoTotal - max(0, $totalPagamentos), 2);
 
-        if ($totalPagamentos < 0) {
-            $totalPagamentos = 0.0;
-        }
+            $loan->principal = $novoCapital;
+            $loan->interest_rate = $taxaJuro;
+            $loan->total_amount = $novoTotal;
+            $loan->balance = $novoSaldoBase;
+            $loan->due_date = $validated['due_date'];
+            $loan->status = 'active';
+            $loan->status = $loan->balance <= 0 ? 'paid' : 'active';
+            $loan->save();
 
-        $novoSaldoBase = $novoTotal - $totalPagamentos;
-
-        if ($novoSaldoBase < 0) {
-            $novoSaldoBase = 0.0;
-        }
-
-        $loan->principal = $novoCapital;
-        $loan->interest_rate = $taxaJuro;
-        $loan->total_amount = $novoTotal;
-        $loan->balance = $novoSaldoBase;
-        $loan->due_date = $request->due_date;
-        $loan->save();
+            return $loan;
+        });
 
         return redirect()->route('clientes.show', $loan->client_id)->with('success', 'Empréstimo atualizado com sucesso e juros recalculados!');
     }

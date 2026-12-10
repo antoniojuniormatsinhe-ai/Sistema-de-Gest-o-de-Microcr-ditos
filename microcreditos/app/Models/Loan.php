@@ -41,11 +41,11 @@ class Loan extends Model
      */
     public function getBalanceAttribute($value)
     {
-        $saldoBase = (float) $value;
-
-        if ($saldoBase <= 0) {
+        if (($this->attributes['status'] ?? null) === 'paid') {
             return 0.00;
         }
+
+        $saldoBase = (float) $value;
 
         $hoje = Carbon::today();
         $rawDueDate = $this->attributes['due_date'];
@@ -62,6 +62,7 @@ class Loan extends Model
             $diasEmAtraso = $dueDate->diffInDays($hoje);
             $totalAmount = (float) $this->attributes['total_amount'];
 
+            // A negative base balance accounts for payments already applied to overdue penalties.
             // Descobre quanto o cliente já pagou (Total Contratado - Saldo Base Atual)
             $valorPago = $totalAmount - $saldoBase;
 
@@ -76,6 +77,6 @@ class Loan extends Model
         }
 
         // Se estiver no prazo regular ou vencer hoje, devolve o saldo sem multa
-        return round($saldoBase, 2);
+        return round(max(0, $saldoBase), 2);
     }
 }

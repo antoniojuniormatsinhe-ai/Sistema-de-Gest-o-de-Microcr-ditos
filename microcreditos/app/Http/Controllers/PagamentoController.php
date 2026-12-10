@@ -8,22 +8,23 @@ use App\Models\Transaction;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class PagamentoController extends Controller
 {
     public function store(Request $request)
     {
-        $request->validate([
-            'loan_id' => 'required|exists:loans,id',
-            'amount_paid' => 'required|numeric|min:0.01',
+        $validated = $request->validate([
+            'loan_id' => ['required', 'integer', 'exists:loans,id'],
+            'amount_paid' => ['required', 'numeric', 'decimal:0,2', 'min:0.01', 'max:99999999.99'],
         ]);
 
-        $valorPago = $request->amount_paid;
+        $valorPago = round((float) $validated['amount_paid'], 2);
 
-        DB::transaction(function () use ($request, &$valorPago) {
+        DB::transaction(function () use ($validated, $valorPago) {
 
             $loan = Loan::query()
-                ->whereKey($request->loan_id)
+                ->whereKey($validated['loan_id'])
                 ->lockForUpdate()
                 ->firstOrFail();
             $client = Client::withoutGlobalScopes()
@@ -37,27 +38,21 @@ class PagamentoController extends Controller
             // Obtém o saldo dinâmico (com juros de mora se estiver em atraso)
             $saldoTotalComMora = $loan->balance;
 
-            // Impede pagamento acima da dívida total atual
-            if ($valorPago > $saldoTotalComMora) {
-                $valorPago = $saldoTotalComMora;
+            if ($saldoTotalComMora <= 0 || $valorPago > $saldoTotalComMora) {
+                throw ValidationException::withMessages([
+                    'amount_paid' => 'O valor do pagamento não pode exceder o saldo atual do empréstimo.',
+                ]);
             }
 
             // Lê o saldo base guardado na BD (sem o efeito do Accessor)
             $saldoBaseOriginal = (float) $loan->getRawOriginal('balance');
 
-            // Abate o valor pago no saldo base de forma segura
-            $novoSaldoBase = $saldoBaseOriginal - $valorPago;
+            // A negative base balance represents payments applied to overdue penalties.
+            $novoSaldoBase = round($saldoBaseOriginal - $valorPago, 2);
 
-            if ($novoSaldoBase < 0) {
-                $novoSaldoBase = 0;
-            }
-
-            // Atualiza o saldo base e o estado do empréstimo se quitado
+            // Recalculate the dynamic balance before deciding whether the loan is settled.
             $loan->balance = $novoSaldoBase;
-
-            if ($novoSaldoBase == 0) {
-                $loan->status = 'paid';
-            }
+            $loan->status = $loan->balance <= 0 ? 'paid' : 'active';
 
             $loan->save();
 
