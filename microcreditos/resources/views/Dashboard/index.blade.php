@@ -276,7 +276,7 @@
             <div class="divide-y divide-slate-200 md:hidden">
                 @forelse ($clientes as $cliente)
                     @php
-                        $saldoTotal = $cliente->loans->sum('balance');
+                        $saldoTotal = $cliente->loans->sum(fn ($loan) => $loan->getCurrentBalanceCents()) / 100;
                         $temAtraso = $cliente->loans->contains(fn ($loan) =>
                             $loan->balance > 0 && \Carbon\Carbon::parse($loan->due_date)->startOfDay()->lt(\Carbon\Carbon::today()));
                     @endphp
@@ -325,7 +325,7 @@
                         @forelse ($clientes as $cliente)
                             @php
                                 $hoje = \Carbon\Carbon::today();
-                                $saldoTotal = $cliente->loans->sum('balance');
+                                $saldoTotal = $cliente->loans->sum(fn ($loan) => $loan->getCurrentBalanceCents()) / 100;
 
                                 // Atrasado: apenas se a data de vencimento for anterior a HOJE
                                 $temAtraso = $cliente->loans->contains(function ($loan) use ($hoje) {

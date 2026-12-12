@@ -72,10 +72,10 @@
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-200">
-                        @php $totalDevedor = 0; @endphp
+                        @php $totalDevedorCents = 0; @endphp
 
                         @foreach($cliente->loans as $loan)
-                            @php $totalDevedor += $loan->balance; @endphp
+                            @php $totalDevedorCents += $loan->getCurrentBalanceCents(); @endphp
                             <tr>
                                 <td class="px-3 py-2">{{ \Carbon\Carbon::parse($loan->created_at)->format('d/m/Y') }}</td>
                                 <td class="px-3 py-2">{{ number_format($loan->principal, 2, ',', ' ') }} MT</td>
@@ -89,7 +89,7 @@
                     <tfoot class="bg-gray-50 font-bold border-t-2 border-gray-300">
                         <tr>
                             <td colspan="3" class="px-3 py-3 text-right uppercase text-xs tracking-wider text-gray-600">Dívida Total Acumulada:</td>
-                            <td class="px-3 py-3 text-base">{{ number_format($totalDevedor, 2, ',', ' ') }} MT</td>
+                            <td class="px-3 py-3 text-base">{{ number_format($totalDevedorCents / 100, 2, ',', ' ') }} MT</td>
                         </tr>
                     </tfoot>
                 </table>

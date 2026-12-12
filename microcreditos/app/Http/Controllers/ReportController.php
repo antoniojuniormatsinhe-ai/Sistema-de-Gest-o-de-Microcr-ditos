@@ -18,7 +18,8 @@ class ReportController extends Controller
         // Puxa apenas os clientes do gestor logado, com os respetivos empréstimos
         $clientes = Client::where('user_id', $userId)
             ->with(['loans' => function ($query) {
-                $query->orderBy('created_at', 'desc');
+                $query->select(['id', 'client_id', 'principal', 'total_amount', 'balance', 'due_date', 'status'])
+                    ->orderBy('created_at', 'desc');
             }])
             ->get();
 
@@ -28,7 +29,7 @@ class ReportController extends Controller
     public function pdf()
     {
         $clientes = Client::where('user_id', Auth::id())
-            ->with(['loans.transactions'])
+            ->with(['loans:id,client_id,principal,total_amount,balance,due_date,status'])
             ->get();
 
         $pdf = Pdf::loadView('reports.pdf', [

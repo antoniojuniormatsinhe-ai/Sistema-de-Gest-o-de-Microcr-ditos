@@ -34,12 +34,11 @@ class LoanController extends Controller
             abort(403, 'Acesso Negado.');
         }
 
-        $capital = (float) $validatedData['principal'];
-        $juros = (float) $validatedData['interest_rate'];
+        $capitalCents = Loan::moneyToCents($validatedData['principal']);
+        $jurosCents = Loan::moneyToCents($validatedData['interest_rate']);
+        $valorTotalCents = Loan::calculateTotalCents($capitalCents, $jurosCents);
 
-        $valorTotal = round($capital + ($capital * ($juros / 100)), 2);
-
-        if ($valorTotal > 99999999.99) {
+        if ($valorTotalCents > 9999999999) {
             throw ValidationException::withMessages([
                 'principal' => 'O valor total do empréstimo excede o limite suportado pela base de dados.',
             ]);
@@ -47,10 +46,10 @@ class LoanController extends Controller
 
         Loan::create([
             'client_id'         => $validatedData['client_id'],
-            'principal'         => $capital,
-            'interest_rate'     => $juros,
-            'total_amount'      => $valorTotal,
-            'balance'           => $valorTotal,
+            'principal'         => Loan::centsToDecimal($capitalCents),
+            'interest_rate'     => Loan::centsToDecimal($jurosCents),
+            'total_amount'      => Loan::centsToDecimal($valorTotalCents),
+            'balance'           => Loan::centsToDecimal($valorTotalCents),
             'due_date'          => $validatedData['due_date'],
             'status'            => 'active',
             'last_penalty_date' => null
@@ -85,31 +84,34 @@ class LoanController extends Controller
                 abort(403, 'Acesso Negado. Este cliente não lhe pertence.');
             }
 
-            $novoCapital = (float) $validated['principal'];
-            $taxaJuro = (float) ($validated['interest_rate'] ?? $loan->interest_rate ?? 30);
-            $novoTotal = round($novoCapital + ($novoCapital * ($taxaJuro / 100)), 2);
+            $novoCapitalCents = Loan::moneyToCents($validated['principal']);
+            $taxaJuroCents = Loan::moneyToCents($validated['interest_rate'] ?? $loan->interest_rate ?? 30);
+            $novoTotalCents = Loan::calculateTotalCents($novoCapitalCents, $taxaJuroCents);
 
-            if ($novoTotal > 99999999.99) {
+            if ($novoTotalCents > 9999999999) {
                 throw ValidationException::withMessages([
                     'principal' => 'O valor total do empréstimo excede o limite suportado pela base de dados.',
                 ]);
             }
 
-            $somaTransacoes = (float) $loan->transactions()->sum('amount');
+            $somaTransacoesCents = 0;
+            foreach ($loan->transactions()->select('amount')->cursor() as $transaction) {
+                $somaTransacoesCents += Loan::moneyToCents($transaction->amount);
+            }
 
             // Older loans may not have transaction rows, so use their stored balance as a fallback.
-            $totalPagamentos = $somaTransacoes > 0
-                ? $somaTransacoes
-                : (float) $loan->total_amount - (float) $loan->getRawOriginal('balance');
-            $novoSaldoBase = round($novoTotal - max(0, $totalPagamentos), 2);
+            $totalPagamentosCents = $somaTransacoesCents > 0
+                ? $somaTransacoesCents
+                : Loan::moneyToCents($loan->total_amount) - Loan::moneyToCents($loan->getRawOriginal('balance'));
+            $novoSaldoBaseCents = $novoTotalCents - max(0, $totalPagamentosCents);
 
-            $loan->principal = $novoCapital;
-            $loan->interest_rate = $taxaJuro;
-            $loan->total_amount = $novoTotal;
-            $loan->balance = $novoSaldoBase;
+            $loan->principal = Loan::centsToDecimal($novoCapitalCents);
+            $loan->interest_rate = Loan::centsToDecimal($taxaJuroCents);
+            $loan->total_amount = Loan::centsToDecimal($novoTotalCents);
+            $loan->balance = Loan::centsToDecimal($novoSaldoBaseCents);
             $loan->due_date = $validated['due_date'];
             $loan->status = 'active';
-            $loan->status = $loan->balance <= 0 ? 'paid' : 'active';
+            $loan->status = $loan->getCurrentBalanceCents() <= 0 ? 'paid' : 'active';
             $loan->save();
 
             return $loan;
