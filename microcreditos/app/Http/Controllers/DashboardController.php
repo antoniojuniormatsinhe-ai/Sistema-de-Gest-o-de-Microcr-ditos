@@ -40,7 +40,9 @@ class DashboardController extends Controller
             }
         };
 
-        $query = Client::query()->where('user_id', $userId)->with('loans');
+        $query = Client::query()
+            ->where('user_id', $userId)
+            ->with(['loans:id,client_id,principal,total_amount,balance,due_date,status,created_at']);
 
         if (is_numeric($ano) || is_numeric($mes)) {
             $query->whereHas('loans', fn ($loanQuery) => $applyPeriod($loanQuery, 'loans'));
@@ -63,42 +65,46 @@ class DashboardController extends Controller
             ->whereHas('client', fn ($clientQuery) => $clientQuery->where('user_id', $userId));
         $applyPeriod($emprestimosQuery, 'loans');
 
-        $capitalNaRua = 0.0;
-        $totalGeralAPagar = 0.0;
-        $saldoAReceber = 0.0;
-        $capitalEmAtraso = 0.0;
+        $capitalNaRuaCents = 0;
+        $totalGeralAPagarCents = 0;
+        $saldoAReceberCents = 0;
+        $capitalEmAtrasoCents = 0;
         $emprestimosAtivos = 0;
         $contratosEmAtraso = 0;
         $totalEmprestimos = 0;
 
         foreach ($emprestimosQuery
-            ->select(['id', 'client_id', 'principal', 'total_amount', 'balance', 'due_date'])
+            ->select(['id', 'client_id', 'principal', 'total_amount', 'balance', 'due_date', 'status'])
             ->cursor() as $loan) {
             $totalEmprestimos++;
-            $capitalNaRua += (float) $loan->principal;
-            $totalGeralAPagar += (float) $loan->total_amount;
+            $capitalNaRuaCents += Loan::moneyToCents($loan->principal);
+            $totalGeralAPagarCents += Loan::moneyToCents($loan->total_amount);
 
-            $balance = (float) $loan->balance;
+            $balanceCents = $loan->getCurrentBalanceCents();
             $dueDate = Carbon::parse($loan->getRawOriginal('due_date'))->startOfDay();
-            $isOverdue = $balance > 0 && $dueDate->lt($hoje);
+            $isOverdue = $balanceCents > 0 && $dueDate->lt($hoje);
 
-            $saldoAReceber += $balance;
-            if ($balance > 0) {
+            $saldoAReceberCents += $balanceCents;
+            if ($balanceCents > 0) {
                 $emprestimosAtivos++;
             }
             if ($isOverdue) {
                 $contratosEmAtraso++;
-                $capitalEmAtraso += $balance;
+                $capitalEmAtrasoCents += $balanceCents;
             }
         }
 
-        $lucroEsperado = $totalGeralAPagar - $capitalNaRua;
+        $capitalNaRua = Loan::centsToFloat($capitalNaRuaCents);
+        $totalGeralAPagar = Loan::centsToFloat($totalGeralAPagarCents);
+        $saldoAReceber = Loan::centsToFloat($saldoAReceberCents);
+        $capitalEmAtraso = Loan::centsToFloat($capitalEmAtrasoCents);
+        $lucroEsperado = Loan::centsToFloat($totalGeralAPagarCents - $capitalNaRuaCents);
         $contratosEmDia = $totalEmprestimos - $contratosEmAtraso;
 
         $transactionsQuery = Transaction::query()
             ->whereHas('loan.client', fn ($clientQuery) => $clientQuery->where('user_id', $userId));
         $applyPeriod($transactionsQuery, 'transactions');
-        $totalRecebido = $transactionsQuery->sum('amount');
+        $totalRecebido = Loan::centsToFloat(Loan::moneyToCents($transactionsQuery->sum('amount')));
 
         return view('Dashboard.index', [
             'clientes' => $clientes,

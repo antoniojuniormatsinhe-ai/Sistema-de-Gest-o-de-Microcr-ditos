@@ -22,10 +22,10 @@
 
             @php
                 $telefone = preg_replace('/[^0-9]/', '', $cliente->cell_number);
-                $saldoTotal = $cliente->loans->sum('balance');
+                $saldoTotalCents = $cliente->loans->sum(fn ($loan) => $loan->getCurrentBalanceCents());
                 $mensagem = urlencode(
                     "Olá {$cliente->name}, este é um lembrete do sistema de MicroCrédito. O seu saldo pendente atual é de " .
-                        number_format($saldoTotal, 2, ',', ' ') .
+                        \App\Models\Loan::formatCents($saldoTotalCents, ',', ' ') .
                         ' MT. Por favor, regularize o pagamento.',
                 );
             @endphp
@@ -53,7 +53,7 @@
             <div class="flex flex-col lg:flex-row gap-3">
                 <textarea name="message" rows="2" required maxlength="1500"
                     class="flex-1 border-gray-300 rounded-lg text-sm focus:ring-emerald-500 focus:border-emerald-500"
-                    placeholder="Mensagem de cobrança para o cliente">{{ "Olá {$cliente->name}, o seu saldo pendente é de " . number_format($saldoTotal, 2, ',', ' ') . " MT." }}</textarea>
+                    placeholder="Mensagem de cobrança para o cliente">{{ "Olá {$cliente->name}, o seu saldo pendente é de " . \App\Models\Loan::formatCents($saldoTotalCents, ',', ' ') . " MT." }}</textarea>
                 <button type="submit"
                     class="self-start lg:self-auto bg-emerald-700 hover:bg-emerald-800 text-white px-5 py-2.5 rounded-lg text-sm font-semibold">
                     Enviar pela API

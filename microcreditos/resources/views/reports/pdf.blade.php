@@ -30,10 +30,10 @@
             </tr>
         </thead>
         <tbody>
-            @php $total = 0; @endphp
+            @php $totalCents = 0; @endphp
             @foreach ($clientes as $cliente)
                 @foreach ($cliente->loans as $loan)
-                    @php $total += (float) $loan->balance; @endphp
+                    @php $totalCents += $loan->getCurrentBalanceCents(); @endphp
                     <tr>
                         <td>{{ $cliente->name }}</td>
                         <td>{{ $cliente->cell_number }}</td>
@@ -48,6 +48,6 @@
         </tbody>
     </table>
 
-    <p class="right"><strong>Total em dívida: {{ number_format($total, 2, ',', ' ') }} MT</strong></p>
+    <p class="right"><strong>Total em dívida: {{ number_format($totalCents / 100, 2, ',', ' ') }} MT</strong></p>
 </body>
 </html>

@@ -83,7 +83,11 @@ class ClientController extends Controller
     public function show(string $id)
     {
         // Vai buscar o cliente pelo ID e traz também todo o histórico de empréstimos dele
-        $cliente = \App\Models\Client::with('loans')->findOrFail($id);
+        $cliente = \App\Models\Client::with([
+            'loans' => fn ($query) => $query
+                ->select(['id', 'client_id', 'principal', 'total_amount', 'balance', 'due_date', 'created_at', 'status'])
+                ->with('transactions:id,loan_id,amount,created_at'),
+        ])->findOrFail($id);
         
         return view('Clientes.show', ['cliente' => $cliente]);
     }
@@ -180,7 +184,9 @@ class ClientController extends Controller
      */
     public function print(string $id)
     {
-        $cliente = \App\Models\Client::with('loans')->findOrFail($id);
+        $cliente = \App\Models\Client::with([
+            'loans:id,client_id,principal,total_amount,balance,due_date,status,created_at',
+        ])->findOrFail($id);
         
         return view('Clientes.print', ['cliente' => $cliente]);
     }

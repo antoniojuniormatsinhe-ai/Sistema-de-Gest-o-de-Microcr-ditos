@@ -47,10 +47,10 @@
                     </tr>
                 </thead>
                 <tbody class="text-sm divide-y divide-gray-200">
-                    @php $totalGeralDivida = 0; @endphp
+                    @php $totalGeralDividaCents = 0; @endphp
                     @foreach($clientes as $client)
                         @foreach($client->loans as $loan)
-                            @php $totalGeralDivida += $loan->balance; @endphp
+                            @php $totalGeralDividaCents += $loan->getCurrentBalanceCents(); @endphp
                             <tr class="hover:bg-gray-50">
                                 <td class="p-3 border font-medium text-gray-900">{{ $client->name }}</td>
                                 <td class="p-3 border text-gray-600">
@@ -81,7 +81,7 @@
         <div class="mt-6 flex justify-end border-t pt-4">
             <div class="text-right">
                 <p class="text-sm text-gray-500">Total Geral em Dívida no Sistema:</p>
-                <p class="text-2xl font-bold text-rose-600">{{ number_format($totalGeralDivida, 2, ',', '.') }} MT</p>
+                <p class="text-2xl font-bold text-rose-600">{{ number_format($totalGeralDividaCents / 100, 2, ',', '.') }} MT</p>
             </div>
         </div>
     </div>
